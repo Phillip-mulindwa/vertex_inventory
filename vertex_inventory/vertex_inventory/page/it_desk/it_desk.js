@@ -14,7 +14,7 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 	$root.html(`
 		<div class="vxi-card">
 			<form class="vxi-scan" autocomplete="off">
-				<input type="search" name="code" placeholder="${__("Scan or search: tag, IMEI, serial or phone number")}" autofocus>
+				<input type="search" name="code" placeholder="${__("Scan or search: tag, label, IMEI, serial or phone number")}" autofocus>
 				<button type="button" class="vxi-btn big vxi-camera" title="${__("Scan with camera")}">${frappe.utils.icon("scan", "md")}</button>
 				<button type="submit" class="vxi-btn big primary">${__("Find")}</button>
 			</form>
@@ -54,7 +54,8 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 		$main.html(`
 			<div class="vxi-card">
 				<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap">
-					<div><h2>${ui.link(card.item_type, card.name)}</h2><div class="vxi-muted">${esc(card.title || "")}</div></div>
+					<div><h2>${ui.link(card.item_type, card.name)}${card.label ? ` <span class="vxi-label">${esc(card.label)}</span>` : ""}</h2>
+						<div class="vxi-muted">${esc(card.title || "")}${card.byod ? ` · ${esc(__("{0}'s own phone (BYOD)", [card.byod_owner || ""]))}` : ""}</div></div>
 					${ui.pill(card.status)}
 				</div>
 				<dl class="vxi-kv" style="margin-top:12px">

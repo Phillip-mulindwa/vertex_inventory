@@ -231,3 +231,16 @@ class TestNumbers(MovementCase):
 		self.assertIn("request a replacement SIM/eSIM", lost.block_step(uk))
 		self.assertNotIn("police", lost.block_step(uk))
 		self.assertIn("police letter", lost.block_step(ug))
+
+
+class TestLabel(MovementCase):
+	def test_label_is_unique_searchable_and_printed(self):
+		from vertex_inventory import labels
+
+		make_user(CLERK_USER, "Inventory Clerk")
+		phone = make_asset(category=phones(), label="SCR-07").name
+		self.assertRefused(make_asset, category=phones(), label="SCR-07", contains="already on")
+		make_asset(category=phones(), label="")  # many blanks are fine
+		self.assertEqual(as_user(CLERK_USER, screens.lookup, "SCR-07")["name"], phone)
+		self.assertIn(phone, [h["name"] for h in as_user(CLERK_USER, screens.search, "SCR-0")])
+		self.assertIn("SCR-07", labels.sheet_html([phone]))

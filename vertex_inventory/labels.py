@@ -48,6 +48,7 @@ STYLE = """
 	td.sticker img { width: 23mm; height: 23mm; float: left; margin-right: 2mm; }
 	.tag { font-size: 13pt; font-weight: bold; letter-spacing: 0.3pt; word-break: break-all; }
 	.what { font-size: 7.5pt; color: #444; margin-top: 1mm; }
+	.label { font-size: 11pt; font-weight: bold; margin-top: 0.5mm; }
 	.org { font-size: 6.5pt; color: #777; margin-top: 1.5mm; }
 	tr { page-break-inside: avoid; }
 </style>"""
@@ -56,13 +57,15 @@ STYLE = """
 def sticker(asset) -> str:
 	what = " ".join(x for x in (asset.make, asset.model) if x) or asset.category or ""
 	return (f'<td class="sticker"><img src="{qr_data_uri(asset_url(asset.name))}">'
-		f'<div class="tag">{escape_html(asset.name)}</div><div class="what">{escape_html(what)}</div>'
+		f'<div class="tag">{escape_html(asset.name)}</div>'
+		+ (f'<div class="label">{escape_html(asset.label)}</div>' if asset.get("label") else "")
+		+ f'<div class="what">{escape_html(what)}</div>'
 		f'<div class="org">{escape_html(_("Property of Vertex · scan to check"))}</div></td>')
 
 
 def sheet_html(names: list[str], across: int = 3) -> str:
 	assets = {a.name: a for a in frappe.get_all(ASSET, filters={"name": ["in", names]},
-		fields=["name", "make", "model", "category"])}
+		fields=["name", "label", "make", "model", "category"])}
 	cells = [sticker(assets[n]) for n in names if n in assets]
 	rows = ["<tr>" + "".join(cells[i:i + across]) + "</tr>" for i in range(0, len(cells), across)]
 	return f"<!DOCTYPE html><html><head><meta charset='utf-8'>{STYLE}</head><body><table class='sheet'>{''.join(rows)}</table></body></html>"

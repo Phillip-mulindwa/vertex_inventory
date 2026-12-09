@@ -196,7 +196,7 @@ def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 	if item_type == ASSET:
 		out.update(title=" ".join(x for x in (doc.make, doc.model) if x) or doc.category, category=doc.category,
 			location=doc.location, condition=doc.condition, out_overnight=doc.out_overnight, out_overdue=doc.out_overdue,
-			serial_no=doc.serial_no, imei_1=doc.imei_1, ownership=doc.ownership, byod=doc.ownership == BYOD,
+			serial_no=doc.serial_no, imei_1=doc.imei_1, label=doc.label, ownership=doc.ownership, byod=doc.ownership == BYOD,
 			byod_owner=doc.byod_owner_name)
 		out["sims"] = frappe.get_all(LINE, filters={"in_device": name, "location_kind": "In phone"},
 			fields=["name", "in_slot", "status", "network"], order_by="in_slot")
@@ -234,7 +234,7 @@ def lookup(code: str):
 	_staff()
 	found = find(code)
 	if not found:  # a normal answer, not an error: the page shows it
-		return {"not_found": True, "message": _("Nothing matches {0}. Try the tag, IMEI, serial number or phone number.")
+		return {"not_found": True, "message": _("Nothing matches {0}. Try the tag, label, IMEI, serial number or phone number.")
 			.format((code or "").strip())}
 	return card(*found)
 
@@ -247,11 +247,12 @@ def search(text: str):
 	if len(text) < 2:
 		return []
 	like = f"%{text}%"
-	assets = frappe.get_all(ASSET, or_filters={"name": ["like", like], "serial_no": ["like", like],
-		"imei_1": ["like", like], "model": ["like", like]}, fields=["name", "status", "model", "holder"], limit=8)
+	assets = frappe.get_all(ASSET, or_filters={"name": ["like", like], "label": ["like", like], "serial_no": ["like", like],
+		"imei_1": ["like", like], "model": ["like", like]}, fields=["name", "label", "status", "model", "holder"], limit=8)
 	lines = frappe.get_all(LINE, or_filters={"name": ["like", like], "number": ["like", like]},
 		fields=["name", "status", "network", "holder"], limit=8)
-	return [{"item_type": ASSET, "name": a.name, "label": f"{a.name} · {a.model or ''} · {_(a.status)}"} for a in assets] + [
+	return [{"item_type": ASSET, "name": a.name, "label": " · ".join(x for x in (a.name, a.label, a.model, _(a.status)) if x)}
+		for a in assets] + [
 		{"item_type": LINE, "name": l.name, "label": f"{l.name} · {l.network or ''} · {_(l.status)}"} for l in lines]
 
 

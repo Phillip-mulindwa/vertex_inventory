@@ -49,3 +49,5 @@
 
 .vxi .vxi-small { font-size: 12px; line-height: 1.45; }
 .vxi .vxi-list li .vxi-small div { overflow-wrap: anywhere; }
+.vxi .vxi-label { display: inline-block; font-size: 0.75em; font-weight: 600; padding: 1px 8px; border-radius: 999px;
+	background: var(--gray-100); color: var(--text-color); vertical-align: middle; }

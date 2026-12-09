@@ -28,7 +28,7 @@ frappe.pages["my-items"].on_page_load = function (wrapper) {
 			<div class="vxi-card"><h3>${__("What I hold")}</h3>
 				${ui.list(data.items, (it, i) => `<li style="display:block">
 					<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-						<span><b>${esc(it.name)}</b> <span class="vxi-muted">${esc(it.title || "")}</span></span>${ui.pill(it.status)}
+						<span><b>${esc(it.name)}</b>${it.label ? ` <span class="vxi-label">${esc(it.label)}</span>` : ""} <span class="vxi-muted">${esc(it.title || "")}</span></span>${ui.pill(it.status)}
 					</div>
 					${it.sims.length ? `<div class="vxi-muted">${__("SIMs")}: ${it.sims.map((s) => esc(s.name)).join(", ")}</div>` : ""}
 					${it.out_overnight ? `<div class="vxi-muted">${it.out_overdue ? __("Taken out, overdue: please bring it back to IT.") : __("Taken out overnight.")}</div>` : ""}

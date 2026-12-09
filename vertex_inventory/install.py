@@ -1,0 +1,107 @@
+# Copyright (c) 2026, Vertex International Recruitment and contributors
+# For license information, please see license.txt
+
+"""Roles, UGX and starting data. Everything is created only when missing and never overwritten,
+so edits made on the live site survive every migrate (which is why none of this is a fixture)."""
+
+import frappe
+
+from vertex_inventory.permissions import ROLES
+
+LOCATIONS = ("Kampala office", "IT store")
+
+# (name, tracking, tag_prefix, default_sim_slots, expected_life_months, parent, is_group)
+CATEGORIES = (
+	("Phones", "Asset", "PH", 2, 24, None, 0),
+	("Laptops", "Asset", "LT", 0, 36, None, 0),
+	("Networking", "Asset", "RT", 0, 0, None, 0),
+	("Printers", "Asset", "PR", 0, 0, None, 0),
+	("Accessories", "Bulk", None, 0, 0, None, 1),
+	("Mice", "Bulk", None, 0, 0, "Accessories", 0),
+	("Power extensions", "Bulk", None, 0, 0, "Accessories", 0),
+)
+
+# (kit_name, applies_to, [(category, qty)])
+KITS = (
+	("Scraper kit", "Scraper", [("Phones", 4)]),
+	("Team lead kit", "Team lead", [("Phones", 3)]),
+)
+
+SETTINGS_DEFAULTS = {
+	"default_currency": "UGX",
+	"purchase_approval_threshold": 0,
+	"take_out_return_by": "10:00:00",
+	"inactive_line_warning_days": 60,
+}
+
+
+def after_install():
+	setup()
+
+
+def setup():
+	make_roles()
+	enable_ugx()
+	settle_settings()
+	make_locations()
+	make_categories()
+	make_kits()
+
+
+def make_roles():
+	for role in ROLES:
+		if not frappe.db.exists("Role", role):
+			frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert(ignore_permissions=True)
+
+
+def enable_ugx():
+	"""Turn on the existing UGX currency; no other field of it is touched."""
+	if frappe.db.exists("Currency", "UGX") and not frappe.db.get_value("Currency", "UGX", "enabled"):
+		frappe.db.set_value("Currency", "UGX", "enabled", 1, update_modified=False)
+
+
+def settle_settings():
+	"""Fill in only the settings that have never been set."""
+	for field, value in SETTINGS_DEFAULTS.items():
+		if not frappe.db.exists("Singles", {"doctype": "Inventory Settings", "field": field}):
+			frappe.db.set_single_value("Inventory Settings", field, value)
+
+
+def make_locations():
+	for name in LOCATIONS:
+		if not frappe.db.exists("Inventory Location", name):
+			frappe.get_doc({"doctype": "Inventory Location", "location_name": name}).insert(ignore_permissions=True)
+
+
+def make_categories():
+	for name, tracking, prefix, slots, life, parent, is_group in CATEGORIES:
+		if frappe.db.exists("Inventory Category", name):
+			continue
+		if prefix and frappe.db.exists("Inventory Category", {"tag_prefix": prefix}):
+			continue  # the prefix was given to another category on this site: leave it be
+		if parent and not frappe.db.exists("Inventory Category", parent):
+			continue
+		frappe.get_doc({
+			"doctype": "Inventory Category",
+			"category_name": name,
+			"tracking": tracking,
+			"tag_prefix": prefix,
+			"default_sim_slots": slots,
+			"expected_life_months": life,
+			"parent_inventory_category": parent,
+			"is_group": is_group,
+		}).insert(ignore_permissions=True)
+
+
+def make_kits():
+	for name, applies_to, lines in KITS:
+		if frappe.db.exists("Kit Template", name):
+			continue
+		if not all(frappe.db.exists("Inventory Category", category) for category, _qty in lines):
+			continue
+		frappe.get_doc({
+			"doctype": "Kit Template",
+			"kit_name": name,
+			"applies_to": applies_to,
+			"lines": [{"category": category, "qty": qty} for category, qty in lines],
+		}).insert(ignore_permissions=True)

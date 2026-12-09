@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["vertex_outreach"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -83,7 +83,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "vertex_inventory.install.before_install"
-# after_install = "vertex_inventory.install.after_install"
+after_install = "vertex_inventory.install.after_install"
 
 # Uninstallation
 # ------------
@@ -117,13 +117,16 @@ app_license = "mit"
 # -----------
 # Permissions evaluated in scripted ways
 
-# permission_query_conditions = {
-# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
-# }
+# everyone sees what they hold; an Inventory Team Lead also sees their team's
+permission_query_conditions = {
+	"Inventory Asset": "vertex_inventory.permissions.asset_conditions",
+	"Phone Line": "vertex_inventory.permissions.line_conditions",
+}
 #
-# has_permission = {
-# 	"Event": "frappe.desk.doctype.event.event.has_permission",
-# }
+has_permission = {
+	"Inventory Asset": "vertex_inventory.permissions.asset_permission",
+	"Phone Line": "vertex_inventory.permissions.line_permission",
+}
 
 # DocType Class
 # ---------------

@@ -99,3 +99,59 @@ def rest_update(doctype: str, name: str, data: dict):
 
 	frappe.local.form_dict = frappe._dict(data=json.dumps(data))
 	return update_doc(doctype, name)
+
+
+# movements ----------------------------------------------------------------------------------
+APPROVER_USER = "inv.approver@example.com"
+CLERK_USER = "inv.clerk@example.com"
+MANAGER_USER = "inv.manager@example.com"
+
+
+def move(movement_type: str, items, submit: bool = True, **header):
+	"""Make (and by default submit) a movement; items are names or row dicts."""
+	from vertex_inventory.movement_rules import RULES
+
+	rows = [dict(i) if isinstance(i, dict) else {"item": i} for i in items]
+	for row in rows:
+		row.setdefault("item_type", RULES[movement_type].item_type)
+	doc = frappe.get_doc({"doctype": "Inventory Movement", "movement_type": movement_type, "items": rows, **header})
+	doc.insert()
+	if submit:
+		doc.submit()
+	return doc
+
+
+def approve_as(name: str, user: str = APPROVER_USER):
+	from vertex_inventory.vertex_inventory.doctype.inventory_movement.inventory_movement import approve
+
+	make_user(user, "Inventory Approver")
+	current = frappe.session.user
+	frappe.set_user(user)
+	try:
+		approve(name)
+	finally:
+		frappe.set_user(current)
+
+
+def force(doctype: str, name: str, **values):
+	"""Put an item straight into a state (test setup only)."""
+	from vertex_inventory.movement_engine import save_record
+
+	save_record(doctype, name, values)
+
+
+def state(doctype: str, name: str) -> dict:
+	from vertex_inventory.movement_engine import snapshot
+
+	return snapshot(doctype, name, lock=False)
+
+
+def bulk_item(name: str = "_Test Inv Cable") -> str:
+	if not frappe.db.exists("Bulk Item", name):
+		frappe.get_doc({"doctype": "Bulk Item", "item_name": name,
+			"category": category("_Test Inv Bulk", "Bulk")}).insert()
+	return name
+
+
+def stock(item: str, loc: str) -> int:
+	return int(frappe.db.get_value("Bulk Item Stock", {"parent": item, "location": loc}, "qty") or 0)

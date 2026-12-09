@@ -8,22 +8,14 @@ from frappe.model.naming import make_autoname
 
 from vertex_inventory.custody import guard
 from vertex_inventory.validators import check_imei, clean
-from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import default_currency
+from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import SettingsCurrency, default_currency
 
 BYOD = "Personal (BYOD)"
 CUSTODY_FIELDS = ("status", "holder_type", "holder", "team", "location", "out_overnight", "out_since")
 NEW_ASSET = {"status": "In store", "holder_type": "Store", "holder": None}
 
 
-class InventoryAsset(Document):
-	def _set_defaults(self):
-		# Frappe fills any field called "currency" with the site's default currency (ZAR on some
-		# sites); a new asset takes Inventory Settings' currency unless one was sent
-		sent = self.get("currency")
-		super()._set_defaults()
-		if self.is_new() and not sent:
-			self.currency = default_currency()
-
+class InventoryAsset(SettingsCurrency, Document):
 	def autoname(self):
 		# make_autoname from the controller (not meta.autoname) so deleting the latest asset never
 		# hands its number out again

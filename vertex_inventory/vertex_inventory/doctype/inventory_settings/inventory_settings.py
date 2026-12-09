@@ -16,3 +16,16 @@ class InventorySettings(Document):
 
 def default_currency() -> str | None:
 	return frappe.db.get_single_value("Inventory Settings", "default_currency") or "UGX"
+
+
+class SettingsCurrency:
+	"""Mixin: a new record's `currency` comes from Inventory Settings unless one was sent.
+
+	Frappe fills any field called "currency" with the site's default currency (ZAR on some sites)
+	before validate runs, so this has to happen right after Frappe sets its defaults."""
+
+	def _set_defaults(self):
+		sent = self.get("currency")
+		super()._set_defaults()
+		if self.is_new() and not sent:
+			self.currency = default_currency()

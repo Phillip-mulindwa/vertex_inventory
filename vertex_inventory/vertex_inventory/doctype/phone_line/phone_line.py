@@ -7,6 +7,7 @@ from frappe.model.document import Document
 
 from vertex_inventory.custody import guard
 from vertex_inventory.validators import clean, looks_like_id_number, normalise_number
+from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import SettingsCurrency, default_currency
 
 CUSTODY_FIELDS = (
 	"status", "holder_type", "holder", "team", "location_kind", "in_device", "in_slot",
@@ -20,7 +21,7 @@ NEW_LINE = {
 }
 
 
-class PhoneLine(Document):
+class PhoneLine(SettingsCurrency, Document):
 	def autoname(self):
 		self.number = normalise_number(self.number, self.network)
 		self.name = self.number
@@ -28,6 +29,8 @@ class PhoneLine(Document):
 	def validate(self):
 		guard(self, CUSTODY_FIELDS, NEW_LINE)
 		self.number = normalise_number(self.number, self.network)
+		if not self.currency:
+			self.currency = default_currency()
 		self.iccid = clean(self.iccid)
 		if self.iccid:
 			self.iccid = self.iccid.replace(" ", "")

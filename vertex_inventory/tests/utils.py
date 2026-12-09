@@ -155,3 +155,30 @@ def bulk_item(name: str = "_Test Inv Cable") -> str:
 
 def stock(item: str, loc: str) -> int:
 	return int(frappe.db.get_value("Bulk Item Stock", {"parent": item, "location": loc}, "qty") or 0)
+
+
+@contextmanager
+def frozen(moment: str):
+	"""Freeze Frappe's clock at `moment`, ticking from there (freezegun is not installed on this bench).
+
+	`moment` is a wall-clock time in the site's System Settings time zone, or an ISO time with an
+	offset (e.g. "...+00:00") for a fixed instant. frappe.utils.now_datetime() (and so now(),
+	nowdate(), creation stamps) then returns that instant in whatever the system time zone is at
+	the moment of the call, so changing the time zone inside the block is honoured."""
+	import pytz
+	from unittest.mock import patch
+
+	import frappe.utils.data as data
+
+	instant = data.get_datetime(moment) if "+" in moment[10:] or moment.endswith("Z") else None
+	if instant is None:
+		instant = pytz.timezone(data.get_system_timezone()).localize(data.get_datetime(moment))
+	instant = instant.astimezone(pytz.utc)
+
+	started = data.datetime.datetime.now(pytz.utc)
+
+	def convert(utc_now):  # the clock ticks on from the frozen moment, so saves stay in order
+		return (instant + (utc_now - started)).astimezone(pytz.timezone(data.get_system_timezone()))
+
+	with patch.object(data, "convert_utc_to_system_timezone", convert):
+		yield

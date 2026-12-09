@@ -6,8 +6,7 @@ Inventory for Vertex International Recruitment: assets, phone lines, line accoun
 - Frappe v15, test site `vertex.localhost`. App lives in `apps/vertex_inventory`, branch `develop`.
 - Depends on `vertex_outreach` (`required_apps`). ERPNext is on the bench but NOT installed on this
   site; it may be later, so keep the `Inventory*` names. Never create DocTypes named Asset, Location or Supplier.
-- If migrate says redis is down, start the bench's own Redis: `redis-server config/redis_cache.conf`
-  and `redis-server config/redis_queue.conf` (from `~/frappe-bench`).
+- Never start Redis or bench yourself. If Redis is down, stop and tell the user to run `bench start`.
 
 ## Hard rules
 - Never modify any other app (vertex_outreach, frappe, erpnext, hrms...). Reading them is fine.
@@ -32,6 +31,12 @@ Kit Template Line.
   "This can only be changed through an inventory movement." This covers form, REST and set_value.
 - New asset: In store / Store / no holder. New line: Off / Store / no holder / Loose. Always.
 - Set the flag only around the movement's own saves, in try/finally.
+
+## Movements
+- Inventory Movement (submittable) is the only way custody changes. Every type is defined once in
+  `movement_rules.py` (RULES); `movement_engine.py` applies it in on_submit after SELECT … FOR UPDATE
+  and undoes it on cancel only if the item still matches after_state. Add a type there, nowhere else.
+- Retire / Retire line / Write off stock need `approve()` by an Approver (not the creator unless Manager).
 
 ## Teams and permissions (`permissions.py`)
 - A user's team = `vertex_outreach.vertex_outreach.doctype.team.team.team_of_user(user)`. Call it

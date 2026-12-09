@@ -131,6 +131,62 @@ def dialog_fields(movement_type: str, doc=None) -> list[dict]:
 	return fields
 
 
+def device_text(asset: str | None) -> str:
+	"""A phone as people say it: "BYOD-0001 (Faven's phone)", "VTX-PH-0003 SCR-07 · Jane Doe"."""
+	if not asset:
+		return ""
+	a = frappe.db.get_value(ASSET, asset, ["name", "label", "ownership", "byod_owner_name", "holder"], as_dict=True)
+	if not a:
+		return asset
+	tag = " ".join(x for x in (a.name, a.label) if x)
+	if a.ownership == BYOD:
+		return _("{0} ({1}'s own phone)").format(tag, a.byod_owner_name or _("personal"))
+	if a.holder:
+		return f"{tag} · {_names([a.holder]).get(a.holder, a.holder)}"
+	return _("{0} · in the store").format(tag)
+
+
+def sim_where(line) -> str:
+	"""Where the SIM/eSIM is right now."""
+	kind = _("eSIM") if line.get("sim_type") == "eSIM" else _("SIM")
+	if line.get("location_kind") == "In phone" and line.get("in_device"):
+		return _("{0} in {1}, {2}").format(kind, device_text(line.in_device), _(line.in_slot or ""))
+	if line.get("holder_type") == "Person" and line.get("holder"):
+		return _("Loose {0}, with {1}").format(kind, _names([line.holder]).get(line.holder, line.holder))
+	if line.get("holder_type") == "Team" and line.get("team"):
+		return _("Loose {0}, with {1}").format(kind, team_label(line.team))
+	return _("Loose {0}, in the store").format(kind)
+
+
+def account_rows(filters: dict) -> list:
+	accounts = frappe.get_all("Line Account", filters=filters, fields=["name", "line", "app", "status", "profile_name",
+		"running_on", "activated_using_person", "activated_using_device"], order_by="line, app")
+	for a in accounts:
+		a["running_on_text"] = device_text(a.running_on)
+		a["activated_using"] = " · ".join(x for x in (a.activated_using_person, a.activated_using_device) if x)
+	return accounts
+
+
+def line_summary(name: str) -> dict:
+	"""One look at a number: who uses it, whose name it is registered in, whose phone activated it,
+	and where the SIM/eSIM is now."""
+	l = frappe.get_doc(LINE, name)
+	holder = (_names([l.holder]).get(l.holder, l.holder) if l.holder_type == "Person" and l.holder
+		else team_label(l.team) if l.holder_type == "Team" else _("Store"))
+	accounts = account_rows({"line": name})
+	return {"number": l.name, "status": l.status, "network": l.network, "sim_type": l.sim_type or "Physical SIM",
+		"used_by": holder, "registered_under": l.registered_under or "", "sim_where": sim_where(l),
+		"activated_using": sorted({a["activated_using"] for a in accounts if a["activated_using"]}),
+		"accounts": accounts}
+
+
+@frappe.whitelist()
+def phone_line_summary(name: str) -> dict:
+	"""The Phone Line form's header: anyone who can read the line."""
+	frappe.get_doc(LINE, name).check_permission("read")
+	return line_summary(name)
+
+
 def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 	doc = frappe.get_doc(item_type, name)
 	out = {"item_type": item_type, "name": name, "status": doc.status, "holder_type": doc.holder_type,
@@ -142,15 +198,14 @@ def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 			byod_owner=doc.byod_owner_name)
 		out["sims"] = frappe.get_all(LINE, filters={"in_device": name, "location_kind": "In phone"},
 			fields=["name", "in_slot", "status", "network"], order_by="in_slot")
-		out["accounts"] = frappe.get_all("Line Account", filters={"running_on": name},
-			fields=["name", "line", "app", "status", "profile_name"], order_by="line")
+		out["accounts"] = account_rows({"running_on": name})
 	else:
 		out.update(title=f"{doc.network or ''} {doc.purpose or ''}".strip(), network=doc.network, purpose=doc.purpose,
 			in_device=doc.in_device, in_slot=doc.in_slot, location_kind=doc.location_kind,
 			last_top_up=doc.last_top_up, blocked_reason=doc.blocked_reason)
 		out["sims"] = []
-		out["accounts"] = frappe.get_all("Line Account", filters={"line": name},
-			fields=["name", "line", "app", "status", "profile_name", "running_on"], order_by="app")
+		out["summary"] = line_summary(name)
+		out["accounts"] = out["summary"]["accounts"]
 	out["holder_name"] = _names([doc.holder]).get(doc.holder, doc.holder) if doc.holder else ""
 	out["history"] = frappe.db.sql("""
 		select m.name, m.movement_type, m.posting_datetime, m.owner, m.to_user, m.to_team

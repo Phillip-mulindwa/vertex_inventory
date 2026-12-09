@@ -148,3 +148,33 @@ class TestApprovalDetails(MovementCase):
 		self.assertIn(draft.name, [a["name"] for a in ready])
 		as_user(CLERK_USER, screens.submit_draft, doctype="Inventory Movement", name=draft.name)
 		self.assertEqual(state(ASSET, phone)["status"], "Retired")
+
+
+class TestLineRegister(MovementCase):
+	def test_registered_under_column_and_filter(self):
+		from frappe.desk.query_report import run
+
+		make_line("0772900031", registered_under="Vertex International")
+		make_line("0772900032", registered_under="Jane Holder")
+		result = run("Line Register", filters={"registered_under": "vertex intern"})
+		names = [r["name"] for r in result["result"] if isinstance(r, dict)]
+		self.assertIn("+256772900031", names)
+		self.assertNotIn("+256772900032", names)
+		self.assertIn("registered_under", [c["fieldname"] for c in result["columns"]])
+
+
+class TestLineSummary(MovementCase):
+	def test_a_number_answers_in_one_look(self):
+		phone = byod_phone()
+		line = make_line("0772900041", registered_under="Vertex International", sim_type="eSIM").name
+		move("Issue line", [line], to_holder_type="Person", to_user=HOLDER)
+		move("Insert SIM", [{"item": line, "device": phone, "slot": "eSIM"}])
+		frappe.get_doc({"doctype": "Line Account", "line": line, "app": "WhatsApp", "status": "Running",
+			"running_on": phone, "activated_using_person": "Faven", "activated_using_device": phone}).insert()
+		s = screens.line_summary(line)
+		self.assertEqual(s["registered_under"], "Vertex International")
+		self.assertEqual(s["sim_type"], "eSIM")
+		self.assertIn(phone, s["sim_where"])
+		self.assertIn("Faven Test's own phone", s["sim_where"])
+		self.assertEqual(s["activated_using"], [f"Faven · {phone}"])
+		self.assertEqual(s["used_by"], frappe.utils.get_fullname(HOLDER))

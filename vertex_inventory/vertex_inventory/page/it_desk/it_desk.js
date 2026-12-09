@@ -37,14 +37,20 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 		const sims = card.sims.length
 			? ui.list(card.sims, (s) => `<li><span>${ui.link("Phone Line", s.name)} · ${esc(s.in_slot || "")}</span>${ui.pill(s.status)}</li>`)
 			: "";
-		const accounts = ui.list(card.accounts, (a) => `<li><span>${esc(a.app)} · ${esc(a.profile_name || a.line)}</span>${ui.pill(a.status)}</li>`, __("No accounts."));
+		const accounts = ui.list(card.accounts, (a) => `<li><span><b>${esc(a.line)}</b> · ${esc(a.app)}${a.profile_name ? ` · ${esc(a.profile_name)}` : ""}
+			${a.running_on ? `<div class="vxi-muted vxi-small">${__("Running on")} ${esc(a.running_on_text || a.running_on)}</div>` : ""}
+			${a.activated_using ? `<div class="vxi-muted vxi-small">${__("Activated using")} ${esc(a.activated_using)}</div>` : ""}</span>${ui.pill(a.status)}</li>`, __("No accounts."));
 		const history = ui.list(card.history, (h) => `<li><span>${ui.link("Inventory Movement", h.name, __(h.movement_type))}</span>
 			<span class="vxi-muted">${esc(ui.when(h.posting_datetime))}</span></li>`, __("No movements yet."));
 		const extra = card.item_type === "Inventory Asset"
 			? `<dt>${__("Location")}</dt><dd>${esc(card.location || "")}</dd><dt>${__("Condition")}</dt><dd>${esc(card.condition || "")}</dd>
 				${card.out_overnight ? `<dt>${__("Out")}</dt><dd>${ui.pill(card.out_overdue ? "Overdue" : "Taken out")}</dd>` : ""}`
-			: `<dt>${__("In phone")}</dt><dd>${card.in_device ? ui.link("Inventory Asset", card.in_device) + " · " + esc(card.in_slot || "") : __("Loose")}</dd>
-				<dt>${__("Last top-up")}</dt><dd>${esc(card.last_top_up || __("Never"))}</dd>`;
+			: `<dt>${__("Used by")}</dt><dd>${esc(card.summary.used_by)}</dd>
+				<dt>${__("Registered under")}</dt><dd>${esc(card.summary.registered_under || __("Not recorded"))}</dd>
+				<dt>${__("SIM type")}</dt><dd>${esc(__(card.summary.sim_type))}</dd>
+				<dt>${__("SIM is")}</dt><dd>${esc(card.summary.sim_where)}</dd>
+				<dt>${__("Activated using")}</dt><dd>${esc(card.summary.activated_using.join(", ") || __("Not recorded"))}</dd>
+				<dt>${__("Last top-up")}</dt><dd>${esc(card.last_top_up ? frappe.datetime.str_to_user(card.last_top_up) : __("Never"))}</dd>`;
 		$main.html(`
 			<div class="vxi-card">
 				<div style="display:flex;justify-content:space-between;gap:8px;align-items:start;flex-wrap:wrap">

@@ -7,6 +7,7 @@
   "default_currency",
   "purchase_approval_threshold",
   "column_break_1",
+  "default_office_location",
   "take_out_return_by",
   "inactive_line_warning_days"
  ],
@@ -32,6 +33,14 @@
    "fieldtype": "Column Break"
   },
   {
+   "default": "Kampala office",
+   "description": "Where issued and transferred items are recorded when the movement gives no location.",
+   "fieldname": "default_office_location",
+   "fieldtype": "Link",
+   "label": "Default office location",
+   "options": "Inventory Location"
+  },
+  {
    "default": "10:00:00",
    "fieldname": "take_out_return_by",
    "fieldtype": "Time",
@@ -48,7 +57,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-09 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

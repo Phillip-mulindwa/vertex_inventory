@@ -32,6 +32,7 @@ SETTINGS_DEFAULTS = {
 	"purchase_approval_threshold": 0,
 	"take_out_return_by": "10:00:00",
 	"inactive_line_warning_days": 60,
+	"default_office_location": "Kampala office",
 }
 
 
@@ -42,8 +43,8 @@ def after_install():
 def setup():
 	make_roles()
 	enable_ugx()
-	settle_settings()
 	make_locations()
+	settle_settings()
 	make_categories()
 	make_kits()
 
@@ -63,8 +64,11 @@ def enable_ugx():
 def settle_settings():
 	"""Fill in only the settings that have never been set."""
 	for field, value in SETTINGS_DEFAULTS.items():
-		if not frappe.db.exists("Singles", {"doctype": "Inventory Settings", "field": field}):
-			frappe.db.set_single_value("Inventory Settings", field, value)
+		if frappe.db.exists("Singles", {"doctype": "Inventory Settings", "field": field}):
+			continue
+		if field == "default_office_location" and not frappe.db.exists("Inventory Location", value):
+			continue  # renamed or removed on this site: leave it for the manager to choose
+		frappe.db.set_single_value("Inventory Settings", field, value)
 
 
 def make_locations():

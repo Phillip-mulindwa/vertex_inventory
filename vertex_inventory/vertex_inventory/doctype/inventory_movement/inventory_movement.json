@@ -12,6 +12,7 @@
   "to_user",
   "to_team",
   "to_location",
+  "sims_on_return",
   "purchase",
   "source_doctype",
   "source_name",
@@ -84,6 +85,15 @@
    "fieldtype": "Link",
    "label": "To location",
    "options": "Inventory Location"
+  },
+  {
+   "fieldname": "sims_on_return",
+   "fieldtype": "Select",
+   "label": "SIMs inside",
+   "options": "\nGo to the store with the phone\nRemove SIMs, holder keeps them",
+   "depends_on": "eval:doc.movement_type=='Return'",
+   "allow_on_submit": 0,
+   "description": "For a phone with SIMs/eSIMs in it: they go to the store inside the phone, or are taken out and stay with their holder (Remove SIM rows in this movement)."
   },
   {
    "depends_on": "eval:doc.purchase",
@@ -240,7 +250,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-10 10:00:00.000000",
+ "modified": "2026-12-10 10:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Movement",

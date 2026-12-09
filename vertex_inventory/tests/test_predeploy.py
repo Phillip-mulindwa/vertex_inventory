@@ -88,3 +88,43 @@ class TestLost(MovementCase):
 		move("Issue line", [line], to_holder_type="Person", to_user=HOLDER)
 		mov = move("Report line lost", [line])
 		self.assertEqual(frappe.db.count("ToDo", {"reference_name": mov.name}), 1)
+
+
+class TestReturnWithSims(MovementCase):
+	def setUp(self):
+		super().setUp()
+		self.loc = location()
+		self.phone = make_asset(category=phones()).name
+		move("Issue", [self.phone], to_holder_type="Person", to_user=HOLDER)
+		self.line = make_line("0772900021").name
+		move("Issue line", [self.line], to_holder_type="Person", to_user=HOLDER)
+		move("Insert SIM", [{"item": self.line, "device": self.phone, "slot": "Slot 1"}])
+
+	def ret(self, choice=None):
+		return move("Return", [{"item": self.phone, "condition": "Good"}], to_location=self.loc, sims_on_return=choice)
+
+	def test_refused_without_a_choice(self):
+		self.assertRefused(self.ret, contains="Choose whether the SIMs go to the store")
+		self.assertEqual(state(ASSET, self.phone)["status"], "Issued")
+
+	def test_sims_go_with_the_phone(self):
+		mov = self.ret("Go to the store with the phone")
+		line = state(LINE, self.line)
+		self.assertEqual((line["holder_type"], line["in_device"]), ("Store", self.phone))
+		self.assertEqual(len(mov.items), 2)
+		mov.reload()
+		frappe.set_user("Administrator")
+		make_user(MANAGER_USER, "Inventory Manager")
+		as_user(MANAGER_USER, mov.cancel)
+		self.assertEqual(state(LINE, self.line)["holder"], HOLDER)
+
+	def test_holder_keeps_the_removed_sims(self):
+		self.ret("Remove SIMs, holder keeps them")
+		line = state(LINE, self.line)
+		self.assertEqual((line["holder"], line["location_kind"], line["in_device"]), (HOLDER, "Loose", None))
+
+	def test_the_dialog_asks_only_when_sims_are_inside(self):
+		make_user(CLERK_USER, "Inventory Clerk")
+		card = as_user(CLERK_USER, screens.item_card, ASSET, self.phone)
+		ret = next(a for a in card["actions"] if a["type"] == "Return")
+		self.assertIn("sims_on_return", [f["fieldname"] for f in ret["fields"]])

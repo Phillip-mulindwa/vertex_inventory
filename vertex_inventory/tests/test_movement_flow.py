@@ -169,7 +169,8 @@ class TestKit(MovementCase):
 		phone_gap = next(s for s in second["shortfalls"] if s["category"] == phones())
 		self.assertEqual((phone_gap["needed"], phone_gap["found"]), (2, 0))
 		self.assertIn(first["movement"], phone_gap["message"])
-		self.assertEqual(phone_gap["on_drafts"][0]["movement"], first["movement"])
+		# other drafts already on the site may hold phones too
+		self.assertIn(first["movement"], [h["movement"] for h in phone_gap["on_drafts"]])
 
 	def test_bulk_kit_lines_are_reported(self):
 		kit = frappe.get_doc({"doctype": "Kit Template", "kit_name": "_Test Inv Bulk Kit", "lines": [

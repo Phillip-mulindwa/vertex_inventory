@@ -28,7 +28,7 @@ DESK_ACTIONS = {
 		"Mark blocked", "Mark disconnected", "Report line lost", "Retire line"),
 }
 HEADER_FIELDS = ("to_holder_type", "to_user", "to_team", "to_location", "reason", "police_reference", "data_wiped",
-	"repairer", "fault", "expected_return_date")
+	"repairer", "fault", "expected_return_date", "sims_on_return")
 ROW_FIELDS = ("condition", "device", "slot")
 
 
@@ -88,10 +88,17 @@ def _rule_allows(rule, item_type: str, doc) -> bool:
 	return True
 
 
-def dialog_fields(movement_type: str) -> list[dict]:
+def dialog_fields(movement_type: str, doc=None) -> list[dict]:
 	"""What the IT Desk dialog asks for a movement (the engine still checks everything)."""
+	from vertex_inventory.movement_rules import SIMS_REMOVED, SIMS_WITH_PHONE
+
 	rule = RULES[movement_type]
 	fields = []
+	if movement_type == "Return" and doc is not None and (sims := frappe.get_all(LINE, filters={
+			"in_device": doc.name, "location_kind": "In phone"}, pluck="name", order_by="name")):
+		fields.append({"fieldname": "sims_on_return", "fieldtype": "Select", "reqd": 1,
+			"label": _("SIMs inside: {0}").format(", ".join(sims)),
+			"options": "\n".join(("", SIMS_WITH_PHONE, SIMS_REMOVED))})
 	if rule.custody == TO:
 		fields += [
 			{"fieldname": "to_holder_type", "fieldtype": "Select", "label": _("To"), "options": "Person\nTeam",
@@ -152,7 +159,7 @@ def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 		where m.docstatus = 1 and i.item_type = %s and i.item = %s
 		order by m.posting_datetime desc, m.creation desc limit 5""", (item_type, name), as_dict=True)
 	out["actions"] = [{"type": t, "approval": RULES[t].approval, "description": RULES[t].description or "",
-		"fields": dialog_fields(t)} for t in actions.get(item_type, ()) if _rule_allows(RULES[t], item_type, doc)]
+		"fields": dialog_fields(t, doc)} for t in actions.get(item_type, ()) if _rule_allows(RULES[t], item_type, doc)]
 	return out
 
 

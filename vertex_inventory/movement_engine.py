@@ -19,8 +19,8 @@ from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime, today
 from vertex_inventory import approval
 from vertex_inventory.custody import FLAG, RECEIVE_FLAG, SYSTEM_FLAG
 from vertex_inventory.movement_rules import (
-	ASSET, BULK, BYOD, BYOD_ASSET_MOVEMENTS, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES,
-	STATE_FIELDS, STORE, TO, Rule,
+	ASSET, BULK, BYOD, BYOD_ASSET_MOVEMENTS, CLEAR, LINE, LINE_DEAD, LINE_WITH_PHONE_RULE, LOST_SIM_RULE, OFFICE,
+	REMOVE_SIM_RULE, REQUIRED, RULES, SIMS_REMOVED, SIMS_WITH_PHONE, STATE_FIELDS, STORE, TO, Rule,
 )
 from vertex_inventory.permissions import CLERK, MANAGER
 from vertex_outreach.vertex_outreach.doctype.team.team import team_of_user
@@ -249,6 +249,24 @@ def _slot_free(ctx):
 		fail(_("{0}: {1} of {2} already holds {3}.").format(label(row), row.slot, row.device, taken))
 
 
+def held_sims(device: str) -> list:
+	"""Live lines inside `device` that a person or team holds."""
+	return frappe.get_all(LINE, filters={"in_device": device, "location_kind": "In phone",
+		"holder_type": ["in", ("Person", "Team")], "status": ["not in", LINE_DEAD]},
+		fields=["name", "holder", "team", "holder_type"], order_by="name")
+
+
+def _sims_decided(ctx):
+	"""A returned phone may not take a person's line into the store unless that was chosen."""
+	if ctx.mov.sims_on_return:
+		return
+	if held := held_sims(ctx.row.item):
+		fail(_("{0} still has {1} inside, held by {2}. Choose whether the SIMs go to the store with the phone "
+			"or are removed and stay with their holder.").format(label(ctx.row), ", ".join(h.name for h in held),
+			", ".join(sorted({frappe.utils.get_fullname(h.holder) if h.holder else h.team for h in held}))),
+			title=_("SIMs inside"))
+
+
 def _never_moved(ctx):
 	moved = frappe.db.sql("""
 		select m.name from `tabInventory Movement Item` i
@@ -262,7 +280,7 @@ def _never_moved(ctx):
 CHECKS = {
 	"condition_given": _condition_given, "not_out": _not_out, "is_out": _is_out, "new_holder": _new_holder,
 	"no_sims_inside": _no_sims_inside, "data_wiped": _data_wiped, "loose": _loose, "in_phone": _in_phone,
-	"slot_free": _slot_free, "never_moved": _never_moved,
+	"slot_free": _slot_free, "never_moved": _never_moved, "sims_decided": _sims_decided,
 }
 
 # --------------------------------------------------------------------------- named effects
@@ -320,6 +338,30 @@ def _lose_sims(ctx):
 	ctx.after.append(lose)
 
 
+def _return_sims(ctx):
+	"""After the phone is saved: its SIMs go to the store inside it, or come out and stay with their holder."""
+	choice = ctx.mov.sims_on_return
+
+	def apply():
+		if choice == SIMS_REMOVED:
+			lines = frappe.get_all(LINE, filters={"in_device": ctx.row.item, "location_kind": "In phone"},
+				pluck="name", order_by="name")
+			rule, movement_type = RULES[REMOVE_SIM_RULE], REMOVE_SIM_RULE
+		elif choice == SIMS_WITH_PHONE:
+			lines = [h.name for h in held_sims(ctx.row.item)]
+			rule, movement_type = LINE_WITH_PHONE_RULE, _("Return with phone")
+		else:
+			return
+		for line in lines:
+			if any(r.item == line for r in ctx.mov.items):
+				continue
+			row = ctx.mov.append("items", {"item_type": LINE, "item": line, "auto_added": 1})
+			row.db_insert()
+			submit_record(ctx.mov, rule, row, movement_type, holder_check=False)
+
+	ctx.after.append(apply)
+
+
 def _status_before_at_risk(ctx):
 	"""The status the line had before its latest Mark at risk."""
 	row = frappe.db.sql("""
@@ -334,7 +376,7 @@ EFFECTS = {
 	"condition": _condition, "return_status": _return_status, "clear_out": _clear_out, "take_out": _take_out,
 	"check_in": _clear_out, "insert_sim": _insert_sim, "remove_sim": _remove_sim,
 	"checked_working": _checked_working, "unblock": _unblock, "block": _block, "lose_sims": _lose_sims,
-	"status_before_at_risk": _status_before_at_risk,
+	"status_before_at_risk": _status_before_at_risk, "return_sims": _return_sims,
 }
 
 # ---------------------------------------------------------------------------------- submit

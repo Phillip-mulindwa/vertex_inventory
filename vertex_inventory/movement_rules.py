@@ -62,7 +62,7 @@ RULES: dict[str, Rule] = {
 	"Issue": Rule(ASSET, from_status=("In store",), to_status="Issued", custody=TO, location=OFFICE,
 		notify=True, effects=("condition",), description="Store to a person or team."),
 	"Return": Rule(ASSET, from_status=("Issued",), to_status="In store", custody=STORE, location=REQUIRED,
-		checks=("condition_given",), effects=("return_status", "condition", "clear_out"),
+		checks=("condition_given", "sims_decided"), effects=("return_status", "condition", "clear_out", "return_sims"),
 		description="Back to the store; Damaged goes to Needs check."),
 	"Transfer": Rule(ASSET, from_status=("Issued",), to_status="Issued", custody=TO, location=OFFICE,
 		notify=True, checks=("not_out", "new_holder"), effects=("condition",),
@@ -123,6 +123,13 @@ NOTIFY_TYPES = tuple(t for t, r in RULES.items() if r.notify)
 
 # the rule applied to the SIMs found inside a phone that is reported lost
 LOST_SIM_RULE = "Report line lost"
+
+# a returned phone's SIMs (Inventory Movement.sims_on_return)
+SIMS_WITH_PHONE = "Go to the store with the phone"
+SIMS_REMOVED = "Remove SIMs, holder keeps them"
+REMOVE_SIM_RULE = "Remove SIM"
+# a held line that goes back to the store inside its phone (auto-added to a Return; never by hand)
+LINE_WITH_PHONE_RULE = Rule(LINE, custody=STORE)
 
 # custody fields recorded in before_state / after_state, per item type
 STATE_FIELDS = {

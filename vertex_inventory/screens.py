@@ -558,6 +558,130 @@ def missing_rates() -> list[dict]:
 		"month": r.month})]
 
 
+def _what(a) -> str:
+	return " · ".join(x for x in (a.get("label"), " ".join(y for y in (a.get("make"), a.get("model")) if y)) if x)
+
+
+def missing_now() -> list[dict]:
+	"""What cannot be accounted for right now: lost or stolen, "Not with me" (or not answered in a missed
+	check) in each holder's latest weekly check, and take-outs that were not brought back."""
+	out, seen = [], set()
+
+	def add(item_type, name, why, holder=None, what=""):
+		if (item_type, name) not in seen:
+			seen.add((item_type, name))
+			out.append({"item_type": item_type, "name": name, "why": why, "holder": holder, "what": what})
+
+	for a in frappe.get_all(ASSET, filters={"status": "Lost or stolen"},
+			fields=["name", "label", "make", "model", "holder"], order_by="modified desc"):
+		add(ASSET, a.name, _("Lost or stolen"), a.holder, _what(a))
+	for l in frappe.get_all(LINE, filters={"status": "Lost"}, fields=["name", "holder", "network"],
+			order_by="modified desc"):
+		add(LINE, l.name, _("Line lost"), l.holder, l.network or "")
+	latest = frappe.db.sql("""select c.name, c.holder, c.status, c.week_start from `tabWeekly Check` c
+		join (select holder, max(week_start) as week_start from `tabWeekly Check` group by holder) x
+		on x.holder = c.holder and x.week_start = c.week_start""", as_dict=True)
+	for c in latest:
+		rows = frappe.get_all("Weekly Check Row", filters={"parent": c.name, "parenttype": "Weekly Check"},
+			fields=["item_type", "item", "answer"])
+		for r in rows:
+			if r.answer == "Not with me":
+				why = _("Not with the holder in the weekly check of {0}").format(frappe.format(c.week_start, "Date"))
+			elif c.status == "Missed" and not r.answer:
+				why = _("Unverified: weekly check of {0} missed").format(frappe.format(c.week_start, "Date"))
+			else:
+				continue
+			if frappe.db.get_value(r.item_type, r.item, "holder") == c.holder:  # still recorded with them
+				add(r.item_type, r.item, why, c.holder)
+	for a in frappe.get_all(ASSET, filters={"out_overdue": 1}, fields=["name", "label", "make", "model", "holder",
+			"out_since"]):
+		add(ASSET, a.name, _("Take-out overdue (out since {0})").format(frappe.format(a.out_since, "Datetime")),
+			a.holder, _what(a))
+	people = _names([o["holder"] for o in out])
+	for o in out:
+		o["holder_name"] = people.get(o["holder"], o["holder"]) if o["holder"] else _("Store")
+	return out
+
+
+def phone_categories() -> set[str]:
+	"""Categories whose devices take SIMs (default_sim_slots set), so no category name is assumed."""
+	return set(frappe.get_all("Inventory Category", filters={"default_sim_slots": [">", 0]}, pluck="name"))
+
+
+def laptop_categories() -> set[str]:
+	return set(frappe.get_all("Inventory Category", or_filters={"name": ["like", "%laptop%"],
+		"parent_inventory_category": ["like", "%laptop%"]}, pluck="name"))
+
+
+def people_rows(missing: list[dict] | None = None) -> list[dict]:
+	"""One row per person holding something (or in an active team): phones against their kit, laptops,
+	other items, lines held / blocked / at risk, lost or written off, last weekly check, what is missing."""
+	from vertex_outreach.vertex_outreach.doctype.team.team import pair, team_of_user
+
+	phones_c, laptops_c = phone_categories(), laptop_categories()
+	s = weekly.settings()
+	assets = frappe.get_all(ASSET, filters={"holder_type": "Person", "holder": ["is", "set"],
+		"status": ["not in", ASSET_DEAD], "ownership": ["!=", BYOD]}, fields=["holder", "category"])
+	lines = frappe.get_all(LINE, filters={"holder_type": "Person", "holder": ["is", "set"],
+		"status": ["not in", ("Retired",)]}, fields=["holder", "status"])
+	people = {a.holder for a in assets} | {l.holder for l in lines}
+	for team in frappe.get_all("Team", filters={"active": 1}, pluck="name"):
+		from vertex_outreach.vertex_outreach.doctype.team.team import members
+
+		people |= set(members(team)) | set(p for p in pair(team) if p)
+	people = {p for p in people if frappe.db.get_value("User", p, "enabled")}
+	lost = dict(frappe.db.sql("""select json_unquote(json_extract(i.before_state, '$.holder')) as holder,
+		count(distinct i.item) from `tabInventory Movement Item` i
+		join `tabInventory Movement` m on m.name = i.parent and i.parenttype = 'Inventory Movement'
+		where m.docstatus = 1 and m.movement_type in ('Report lost', 'Report line lost') group by holder"""))
+	missing = missing if missing is not None else missing_now()
+	names = _names(people)
+	rows = []
+	for person in people:
+		team = team_of_user(person)
+		kit = (s.get("lead_kit") if team and person in pair(team) else s.get("member_kit")) if team else None
+		want = _kit_lines(kit)
+		mine = [a for a in assets if a.holder == person]
+		my_lines = [l for l in lines if l.holder == person]
+		phones = sum(a.category in phones_c for a in mine)
+		check = frappe.db.get_value("Weekly Check", {"holder": person}, ["status", "week_start"], as_dict=True,
+			order_by="week_start desc")
+		rows.append({
+			"user": person, "name": names.get(person, person), "team": team_label(team),
+			"phones": phones, "phones_kit": sum(q for c, q in want.items() if c in phones_c),
+			"laptops": sum(a.category in laptops_c for a in mine),
+			"other": sum(a.category not in phones_c | laptops_c for a in mine),
+			"lines": sum(l.status not in LINE_DEAD for l in my_lines),
+			"blocked": sum(l.status == "Blocked" for l in my_lines),
+			"at_risk": sum(l.status == "At risk" for l in my_lines),
+			"lost": cint(lost.get(person)),
+			"check": check.status if check else "", "check_week": check.week_start if check else None,
+			"missing": [m["name"] for m in missing if m["holder"] == person],
+		})
+	rows.sort(key=lambda r: (not r["missing"], (r["team"] or "~").lower(), r["name"].lower()))
+	return rows
+
+
+@frappe.whitelist()
+def person_items(user: str):
+	"""Everything `user` holds, for the Overview's People table."""
+	me = frappe.session.user
+	_need(me == "Administrator" or has_any_role(me, MANAGER, APPROVER),
+		_("Only an Inventory Manager or Approver sees the overview."))
+	out = []
+	for doctype, fields in ((ASSET, ["name", "label", "make", "model", "category", "status"]),
+			(LINE, ["name", "network", "sim_type", "status", "in_device"])):
+		for d in frappe.get_all(doctype, filters={"holder": user, "holder_type": "Person"}, fields=fields,
+				order_by="name"):
+			what = _what(d) or d.get("category") if doctype == ASSET else " · ".join(
+				x for x in (d.network, d.sim_type, d.in_device and _("in {0}").format(d.in_device)) if x)
+			out.append({"item_type": doctype, "name": d.name, "what": what or "", "status": d.status})
+	missing = {m["name"]: m["why"] for m in missing_now() if m["holder"] == user}
+	for o in out:
+		o["missing"] = missing.get(o["name"], "")
+	return {"user": user, "name": frappe.utils.get_fullname(user), "items": out}
+
+
 @frappe.whitelist()
 def overview():
 	user = frappe.session.user
@@ -596,7 +720,8 @@ def overview():
 		"lost_this_month": moved(("Report lost", "Report line lost")),
 		"retired_this_month": moved(("Retire", "Retire line")), "written_off_this_month": written_off,
 		"lines_blocked": cint(lines.get("Blocked")), "lines_at_risk": cint(lines.get("At risk")),
-		"teams": teams, "approvals": waiting_approvals(user), "month": month, "missing_rates": missing_rates()}
+		"teams": teams, "approvals": waiting_approvals(user), "month": month, "missing_rates": missing_rates(),
+		"missing": (missing := missing_now()), "people": people_rows(missing)}
 
 
 @frappe.whitelist()

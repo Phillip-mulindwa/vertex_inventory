@@ -24,7 +24,21 @@ frappe.pages["inventory-overview"].on_page_load = function (wrapper) {
 			<b>${__("Exchange rates missing")}</b>
 			${ui.list(d.missing_rates, (r) => `<li><span>${esc(__("{0} for {1}: {2} without a rate", [r.currency, moment(r.month).format("MMMM YYYY"), ui.plural(r.records, __("record"), __("records"))]))}</span>
 				<a href="/app/inventory-exchange-rate/new?currency=${encodeURIComponent(r.currency)}&month=${r.month}">${__("Add the rate")}</a></li>`)}</div>` : "";
-		$root.html(`${rates}
+		const missing = `<div class="vxi-card" style="border-left:4px solid var(--red-500)">
+			<h3>${__("Missing right now ({0})", [d.missing.length])}</h3>
+			${ui.list(d.missing, (m) => `<li><span>${ui.link(m.item_type, m.name)} ${m.what ? `<span class="vxi-muted">${esc(m.what)}</span>` : ""}
+				· ${esc(m.holder_name)}</span><span class="vxi-red">${esc(m.why)}</span></li>`, __("Everything is accounted for."))}</div>`;
+		const kit = (p) => (p.phones_kit ? `<span class="${p.phones < p.phones_kit ? "vxi-red" : ""}">${__("{0} of {1}", [p.phones, p.phones_kit])}</span>` : p.phones);
+		const people = `<div class="vxi-card"><h3>${__("People")}</h3><div class="vxi-scroll"><table class="vxi-table vxi-people">
+			<tr><th>${__("Name")}</th><th>${__("Team")}</th><th>${__("Phones (kit)")}</th><th>${__("Laptops")}</th><th>${__("Other")}</th>
+				<th>${__("Lines / blocked / at risk")}</th><th>${__("Lost or written off")}</th><th>${__("Last weekly check")}</th><th>${__("Missing")}</th></tr>
+			${d.people.map((p, i) => `<tr data-person="${i}" style="cursor:pointer"><td><b>${esc(p.name)}</b></td><td>${esc(p.team || "")}</td>
+				<td>${kit(p)}</td><td>${p.laptops}</td><td>${p.other}</td>
+				<td>${p.lines} / <span class="${p.blocked ? "vxi-red" : ""}">${p.blocked}</span> / <span class="${p.at_risk ? "vxi-red" : ""}">${p.at_risk}</span></td>
+				<td>${p.lost}</td><td>${p.check ? `${ui.pill(p.check)} <span class="vxi-muted">${esc(frappe.datetime.str_to_user(p.check_week))}</span>` : `<span class="vxi-muted">${__("None yet")}</span>`}</td>
+				<td class="vxi-red">${esc(p.missing.join(", "))}</td></tr>`).join("") || `<tr><td colspan="9" class="vxi-empty">${__("Nobody holds anything yet.")}</td></tr>`}
+		</table></div></div>`;
+		$root.html(`${missing}${rates}${people}
 			<div class="vxi-cols">
 				${stat(__("Active assets value (UGX)"), format_number(d.active_value_ugx, null, 0))}
 				${stat(__("Lost this month"), d.lost_this_month)}
@@ -53,7 +67,15 @@ frappe.pages["inventory-overview"].on_page_load = function (wrapper) {
 					<div class="vxi-card"><h3>${__("Reports")}</h3>${ui.list(REPORTS, (r) => `<li><a href="/app/query-report/${encodeURIComponent(r)}">${esc(__(r))}</a></li>`)}</div>
 				</div>
 			</div>`);
-		$root.off("click").on("click", "[data-approve]", function () {
+		$root.off("click").on("click", "[data-person]", function () {
+			const p = d.people[$(this).data("person")];
+			ui.call("person_items", { user: p.user }).then((r) => {
+				const d2 = new frappe.ui.Dialog({ title: __("{0}: {1}", [r.name, ui.items(r.items.length)]), size: "large" });
+				d2.$body.addClass("vxi").html(ui.list(r.items, (it) => `<li><span>${ui.link(it.item_type, it.name)} <span class="vxi-muted">${esc(it.what)}</span>
+					${it.missing ? `<span class="vxi-red">· ${esc(it.missing)}</span>` : ""}</span>${ui.pill(it.status)}</li>`, __("Holds nothing.")));
+				d2.show();
+			});
+		}).on("click", "[data-approve]", function () {
 			const a = d.approvals[$(this).data("approve")];
 			vertex_inventory.ui.approve(a).then(load);
 		});

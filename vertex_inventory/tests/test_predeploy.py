@@ -278,3 +278,25 @@ class TestEsims(MovementCase):
 		user = frappe.get_doc("User", owner)
 		user.enabled = 0
 		self.assertRefused(user.save, contains="Company eSIMs are still installed")
+
+
+class TestMercyView(MovementCase):
+	def test_missing_list_and_people_table(self):
+		make_user(MANAGER_USER, "Inventory Manager")
+		make_user(HOLDER)
+		lost = make_asset(category=phones(), label="LOST-01").name
+		kept = make_asset(category=phones()).name
+		laptop = make_asset(category=laptops()).name
+		move("Issue", [lost, kept, laptop], to_holder_type="Person", to_user=HOLDER)
+		line = make_line("07700900081", network="EE").name
+		move("Issue line", [line], to_holder_type="Person", to_user=HOLDER)
+		move("Mark blocked", [line], reason="Banned")
+		move("Report lost", [lost])
+		d = as_user(MANAGER_USER, screens.overview)
+		self.assertIn((ASSET, lost), [(m["item_type"], m["name"]) for m in d["missing"]])
+		row = next(p for p in d["people"] if p["user"] == HOLDER)
+		self.assertEqual((row["phones"], row["laptops"], row["lines"], row["blocked"], row["lost"]), (1, 1, 1, 1, 1))
+		self.assertEqual(row["missing"], [lost])
+		items = as_user(MANAGER_USER, screens.person_items, HOLDER)["items"]
+		self.assertEqual({i["name"] for i in items}, {lost, kept, laptop, line})
+		self.assertRefused(as_user, HOLDER, screens.person_items, HOLDER)

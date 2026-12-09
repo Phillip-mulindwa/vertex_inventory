@@ -74,6 +74,9 @@ app_include_js = "/assets/vertex_inventory/js/inventory_ui.js"
 # ----------
 
 # add methods and filters to jinja environment
+jinja = {
+	"methods": ["vertex_inventory.labels.asset_qr"],
+}
 # jinja = {
 # 	"methods": "vertex_inventory.utils.jinja_methods",
 # 	"filters": "vertex_inventory.utils.jinja_filters"

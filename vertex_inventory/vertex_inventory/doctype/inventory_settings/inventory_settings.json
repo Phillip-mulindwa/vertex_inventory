@@ -1,0 +1,88 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "default_currency",
+  "purchase_approval_threshold",
+  "column_break_1",
+  "take_out_return_by",
+  "inactive_line_warning_days"
+ ],
+ "fields": [
+  {
+   "default": "UGX",
+   "fieldname": "default_currency",
+   "fieldtype": "Link",
+   "label": "Default currency",
+   "options": "Currency",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "description": "Purchases above this amount need an Inventory Approver. 0 = every purchase.",
+   "fieldname": "purchase_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Purchase approval threshold",
+   "options": "default_currency"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10:00:00",
+   "fieldname": "take_out_return_by",
+   "fieldtype": "Time",
+   "label": "Take-out return by"
+  },
+  {
+   "default": "60",
+   "description": "Warn when a line has not been checked working for this many days.",
+   "fieldname": "inactive_line_warning_days",
+   "fieldtype": "Int",
+   "label": "Inactive line warning days"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Inventory Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Approver"
+  },
+  {
+   "permlevel": 0,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Clerk"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -66,3 +66,9 @@ vertex_inventory.ui.approve = (row) =>
 				resolve();
 			}));
 	});
+
+frappe.provide("vertex_inventory.labels");
+vertex_inventory.labels.open = (args) => {
+	const query = new URLSearchParams(args).toString();
+	window.open(`/api/method/vertex_inventory.labels.label_sheet?${query}`, "_blank");
+};

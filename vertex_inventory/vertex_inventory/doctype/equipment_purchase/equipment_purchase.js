@@ -3,6 +3,10 @@
 
 frappe.ui.form.on("Equipment Purchase", {
 	refresh(frm) {
+		if (frm.doc.docstatus === 1 && frappe.user.has_role(["Inventory Clerk", "Inventory Manager"])) {
+			frm.add_custom_button(__("Print labels for this purchase"), () =>
+				vertex_inventory.labels.open({ purchase: frm.doc.name }));
+		}
 		if (frm.doc.docstatus !== 0 || frm.is_new() || frm.doc.approved_by) return;
 		const call = (method, label) =>
 			frappe

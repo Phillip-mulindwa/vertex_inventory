@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"ihdr000001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Inventory</b></span>\", \"col\": 12}}, {\"id\": \"ishortmove\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Movements\", \"col\": 3}}, {\"id\": \"ishort0000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Assets\", \"col\": 3}}, {\"id\": \"ishort0001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Phone Lines\", \"col\": 3}}, {\"id\": \"ishort0002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Line Accounts\", \"col\": 3}}, {\"id\": \"ishort0003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bulk Items\", \"col\": 3}}, {\"id\": \"ishort0004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Kit Templates\", \"col\": 3}}, {\"id\": \"ishort0005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Categories\", \"col\": 3}}, {\"id\": \"ishort0006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Locations\", \"col\": 3}}, {\"id\": \"ishort0007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Suppliers\", \"col\": 3}}, {\"id\": \"ishort0008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}, {\"id\": \"ifin0000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchases\", \"col\": 3}}, {\"id\": \"ifin0001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Expenses\", \"col\": 3}}, {\"id\": \"ifin0002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Airtime Batches\", \"col\": 3}}, {\"id\": \"ifin0003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Repair Jobs\", \"col\": 3}}, {\"id\": \"ifin0004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Exchange Rates\", \"col\": 3}}]",
+ "content": "[{\"id\": \"ihdrscreen\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Screens</b></span>\", \"col\": 12}}, {\"id\": \"ipage00000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"IT Desk\", \"col\": 3}}, {\"id\": \"ipage00001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"My Items\", \"col\": 3}}, {\"id\": \"ipage00002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Team Kit\", \"col\": 3}}, {\"id\": \"ipage00003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Overview\", \"col\": 3}}, {\"id\": \"ipage00004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Approvals\", \"col\": 3}}, {\"id\": \"ispacer01\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"ihdr000001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Inventory</b></span>\", \"col\": 12}}, {\"id\": \"ishortmove\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Movements\", \"col\": 3}}, {\"id\": \"ishortwck\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Weekly Checks\", \"col\": 3}}, {\"id\": \"ishortcnt\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stock Counts\", \"col\": 3}}, {\"id\": \"ishort0000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Assets\", \"col\": 3}}, {\"id\": \"ishort0001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Phone Lines\", \"col\": 3}}, {\"id\": \"ishort0002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Line Accounts\", \"col\": 3}}, {\"id\": \"ishort0003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bulk Items\", \"col\": 3}}, {\"id\": \"ishort0004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Kit Templates\", \"col\": 3}}, {\"id\": \"ishort0005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Categories\", \"col\": 3}}, {\"id\": \"ishort0006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Locations\", \"col\": 3}}, {\"id\": \"ishort0007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Suppliers\", \"col\": 3}}, {\"id\": \"ishort0008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}, {\"id\": \"ifin0000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Purchases\", \"col\": 3}}, {\"id\": \"ifin0001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Expenses\", \"col\": 3}}, {\"id\": \"ifin0002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Airtime Batches\", \"col\": 3}}, {\"id\": \"ifin0003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Repair Jobs\", \"col\": 3}}, {\"id\": \"ifin0004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Exchange Rates\", \"col\": 3}}]",
  "creation": "2026-12-09 10:00:00.000000",
  "custom_blocks": [],
  "docstatus": 0,
@@ -12,7 +12,7 @@
  "is_hidden": 0,
  "label": "Inventory",
  "links": [],
- "modified": "2026-12-09 15:00:00.000000",
+ "modified": "2026-12-09 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory",
@@ -36,6 +36,41 @@
  ],
  "sequence_id": 60.0,
  "shortcuts": [
+  {
+   "color": "Blue",
+   "doctype": "Workspace Shortcut",
+   "label": "IT Desk",
+   "link_to": "it-desk",
+   "type": "Page"
+  },
+  {
+   "color": "Green",
+   "doctype": "Workspace Shortcut",
+   "label": "My Items",
+   "link_to": "my-items",
+   "type": "Page"
+  },
+  {
+   "color": "Cyan",
+   "doctype": "Workspace Shortcut",
+   "label": "Team Kit",
+   "link_to": "team-kit",
+   "type": "Page"
+  },
+  {
+   "color": "Purple",
+   "doctype": "Workspace Shortcut",
+   "label": "Overview",
+   "link_to": "inventory-overview",
+   "type": "Page"
+  },
+  {
+   "color": "Orange",
+   "doctype": "Workspace Shortcut",
+   "label": "Approvals",
+   "link_to": "inventory-approvals",
+   "type": "Page"
+  },
   {
    "color": "Red",
    "doc_view": "List",
@@ -153,6 +188,22 @@
    "doctype": "Workspace Shortcut",
    "label": "Exchange Rates",
    "link_to": "Inventory Exchange Rate",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Weekly Checks",
+   "link_to": "Weekly Check",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Stock Counts",
+   "link_to": "Stock Count",
    "type": "DocType"
   }
  ],

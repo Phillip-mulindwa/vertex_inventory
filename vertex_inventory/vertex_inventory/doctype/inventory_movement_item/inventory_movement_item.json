@@ -1,0 +1,116 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_type",
+  "item",
+  "qty",
+  "condition",
+  "device",
+  "slot",
+  "from_location",
+  "to_location",
+  "auto_added",
+  "before_state",
+  "after_state"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Item type",
+   "options": "Inventory Asset\nPhone Line\nBulk Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "item_type",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.item_type=='Bulk Item'",
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Qty"
+  },
+  {
+   "depends_on": "eval:doc.item_type=='Inventory Asset'",
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Condition",
+   "options": "\nNew\nGood\nFair\nDamaged"
+  },
+  {
+   "depends_on": "eval:parent.movement_type=='Insert SIM'",
+   "fieldname": "device",
+   "fieldtype": "Link",
+   "label": "Device",
+   "options": "Inventory Asset"
+  },
+  {
+   "depends_on": "eval:parent.movement_type=='Insert SIM'",
+   "fieldname": "slot",
+   "fieldtype": "Select",
+   "label": "Slot",
+   "options": "\nSlot 1\nSlot 2\neSIM"
+  },
+  {
+   "depends_on": "eval:doc.item_type=='Bulk Item'",
+   "fieldname": "from_location",
+   "fieldtype": "Link",
+   "label": "From location",
+   "options": "Inventory Location"
+  },
+  {
+   "depends_on": "eval:doc.item_type=='Bulk Item'",
+   "fieldname": "to_location",
+   "fieldtype": "Link",
+   "label": "To location",
+   "options": "Inventory Location"
+  },
+  {
+   "description": "Added by the system, e.g. a SIM inside a phone reported lost.",
+   "fieldname": "auto_added",
+   "fieldtype": "Check",
+   "label": "Auto added",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "before_state",
+   "fieldtype": "JSON",
+   "label": "Before state",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "after_state",
+   "fieldtype": "JSON",
+   "label": "After state",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Inventory Movement Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

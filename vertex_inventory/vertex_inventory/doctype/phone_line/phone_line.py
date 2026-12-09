@@ -5,7 +5,8 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
-from vertex_inventory.custody import guard
+from vertex_inventory import costs
+from vertex_inventory.custody import guard, guard_purchase_fields
 from vertex_inventory.validators import clean, looks_like_id_number, normalise_number
 from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import SettingsCurrency, default_currency
 
@@ -31,6 +32,9 @@ class PhoneLine(SettingsCurrency, Document):
 		self.number = normalise_number(self.number, self.network)
 		if not self.currency:
 			self.currency = default_currency()
+		guard_purchase_fields(self, ("purchase", "purchase_price"))
+		self.ugx_currency = "UGX"
+		self.total_cost_ugx = costs.line_total(self)
 		self.iccid = clean(self.iccid)
 		if self.iccid:
 			self.iccid = self.iccid.replace(" ", "")

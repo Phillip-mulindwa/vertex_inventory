@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "line_no",
+  "serial_no",
+  "imei_1",
+  "imei_2",
+  "number",
+  "network",
+  "iccid"
+ ],
+ "fields": [
+  {
+   "description": "The row number of its purchase line.",
+   "fieldname": "line_no",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Line no",
+   "reqd": 1
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Serial no"
+  },
+  {
+   "fieldname": "imei_1",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "IMEI 1"
+  },
+  {
+   "fieldname": "imei_2",
+   "fieldtype": "Data",
+   "label": "IMEI 2"
+  },
+  {
+   "fieldname": "number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Number"
+  },
+  {
+   "fieldname": "network",
+   "fieldtype": "Select",
+   "label": "Network",
+   "options": "\nMTN\nAirtel\nLycamobile\nUK\nOther"
+  },
+  {
+   "fieldname": "iccid",
+   "fieldtype": "Data",
+   "label": "ICCID"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Equipment Purchase Unit",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

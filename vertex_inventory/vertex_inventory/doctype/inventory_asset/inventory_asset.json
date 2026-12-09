@@ -38,6 +38,10 @@
   "supplier",
   "invoice",
   "warranty_until",
+  "purchase",
+  "opening_stock",
+  "total_cost_ugx",
+  "ugx_currency",
   "specs_section",
   "specs",
   "notes"
@@ -269,6 +273,42 @@
    "label": "Warranty until"
   },
   {
+   "fieldname": "purchase",
+   "fieldtype": "Link",
+   "label": "Purchase",
+   "no_copy": 1,
+   "options": "Equipment Purchase",
+   "read_only": 1
+  },
+  {
+   "description": "Ticked automatically for company assets entered by hand (count day), cleared when a purchase is linked.",
+   "fieldname": "opening_stock",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Opening stock",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Purchase price plus every submitted expense on it.",
+   "fieldname": "total_cost_ugx",
+   "fieldtype": "Currency",
+   "label": "Total cost (UGX)",
+   "no_copy": 1,
+   "options": "ugx_currency",
+   "permlevel": 1,
+   "read_only": 1
+  },
+  {
+   "default": "UGX",
+   "fieldname": "ugx_currency",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "label": "UGX",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
    "collapsible": 1,
    "fieldname": "specs_section",
    "fieldtype": "Section Break",
@@ -288,7 +328,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 12:00:00.000000",
+ "modified": "2026-12-09 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Asset",

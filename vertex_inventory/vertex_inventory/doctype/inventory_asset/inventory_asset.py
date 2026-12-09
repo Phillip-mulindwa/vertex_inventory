@@ -6,7 +6,8 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.model.naming import make_autoname
 
-from vertex_inventory.custody import guard
+from vertex_inventory import costs
+from vertex_inventory.custody import guard, guard_purchase_fields
 from vertex_inventory.validators import check_imei, clean
 from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import SettingsCurrency, default_currency
 
@@ -36,6 +37,11 @@ class InventoryAsset(SettingsCurrency, Document):
 			self.sim_slots = frappe.db.get_value("Inventory Category", self.category, "default_sim_slots") or 0
 		if not self.currency:
 			self.currency = default_currency()
+		guard_purchase_fields(self, ("purchase",))
+		# count-day stock is told apart from purchased stock without anyone ticking a box
+		self.opening_stock = 1 if self.ownership == "Company" and not self.purchase else 0
+		self.ugx_currency = "UGX"
+		self.total_cost_ugx = costs.asset_total(self)
 
 	def check_category(self):
 		if frappe.db.get_value("Inventory Category", self.category, "tracking") != "Asset":

@@ -115,3 +115,28 @@ def movement_permission(doc, ptype=None, user=None, debug=False):
 	if ptype == "create" or is_new:
 		return True
 	return doc.get("owner") == user
+
+
+# weekly checks ----------------------------------------------------------------------------
+def weekly_check_conditions(user=None, doctype=None):
+	"""Holders see their own checks, team leads their team's; staff see all."""
+	user = user or frappe.session.user
+	if user == "Administrator" or not set(MOVEMENT_SEE_ALL).isdisjoint(frappe.get_roles(user)):
+		return ""
+	conds = [f"`tabWeekly Check`.`holder` = {frappe.db.escape(user)}"]
+	if team := lead_team(user):
+		conds.append(f"`tabWeekly Check`.`team` = {frappe.db.escape(team)}")
+	return "(" + " or ".join(conds) + ")"
+
+
+def weekly_check_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	roles = set(frappe.get_roles(user))
+	if user == "Administrator" or roles & {MANAGER, CLERK}:
+		return True
+	if (ptype or "read") not in READ_PTYPES:
+		return False  # answers go through submit_check / lead_verify, which check the person
+	if APPROVER in roles:
+		return True
+	team = lead_team(user)
+	return doc.get("holder") == user or bool(team and doc.get("team") == team)

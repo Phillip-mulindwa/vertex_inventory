@@ -31,3 +31,8 @@ Choices made where the brief left room. One line each: decision — why.
 - Active asset value = sum of total_cost_ugx (purchase + expenses) for assets not Lost/Retired.
 - Overview "lost this month" counts items on submitted Report lost / Report line lost movements since the 1st (Kampala time).
 - Pages load shared CSS/JS through app_include (small files, scoped under .vxi so Desk is untouched).
+
+## Part 3 — labels
+- Stickers 60×27 mm, 3 across on A4 (fits common label sheets and plain paper cut by hand); QR holds the full site URL of the asset.
+- Only Clerks/Managers print labels; each asset must be readable. A colleague's purchase can be labelled (stickers show no money, so purchase if_owner doesn't apply).
+- QR images are PNG data URIs (pyqrcode + pypng, both already Frappe dependencies) so wkhtmltopdf renders them offline.

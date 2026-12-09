@@ -54,3 +54,9 @@ Choices made where the brief left room. One line each: decision — why.
 - Airtime per Line flags spend on lines that are Off, Disconnected, Lost or Retired *now* (status history per day is not kept).
 - Repair History flags a job when it is the third or later repair of that asset within six months.
 - Warranty and Age lists live assets whose warranty ends between today and N days ahead (default 60).
+
+## Part 6 — device agreements
+- Checked on every handover to a person (Issue, Transfer, Issue line, Transfer line), not only Issue — same risk each time.
+- Warning on save and submit by default; Settings "Require a device agreement" turns submit into a refusal. Optional "Current agreement version" makes only that version count.
+- Count-day import is exempt (it records existing holdings, not new handovers).
+- Agreements are kept by Managers and Clerks; Approvers read them. Holders don't see the list (it holds everyone's files).

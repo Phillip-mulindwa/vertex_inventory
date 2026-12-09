@@ -36,3 +36,12 @@ Choices made where the brief left room. One line each: decision — why.
 - Stickers 60×27 mm, 3 across on A4 (fits common label sheets and plain paper cut by hand); QR holds the full site URL of the asset.
 - Only Clerks/Managers print labels; each asset must be readable. A colleague's purchase can be labelled (stickers show no money, so purchase if_owner doesn't apply).
 - QR images are PNG data URIs (pyqrcode + pypng, both already Frappe dependencies) so wkhtmltopdf renders them offline.
+
+## Part 4 — count day
+- Dry run really creates every row inside a savepoint and rolls back, so it catches exactly what the import would (duplicates within the file, links, every engine rule).
+- A file imports only if every row passes; one transaction per file. Rows starting with "#" (the template example) are skipped.
+- Opening-stock assets are placed by a new system-only "Count in" movement (store, location required, never moved before) — Receive stays purchase-only.
+- Holders are named by their login email; one notification per holder per file ("N items are recorded as yours") instead of one per movement; 24-hour ack reminders to IT are pre-claimed for imported handovers, and holders confirm on My Items.
+- Line status on import is Active or Off; Blocked/At risk are left to normal movements after count day.
+- "activated_using device" accepts an asset tag or the owner name of exactly one BYOD asset.
+- Imports run in the web request (fine for a few hundred rows); DEPLOY.md advises splitting very large files.

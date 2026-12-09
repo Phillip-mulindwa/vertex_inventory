@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "item_type",
+  "item",
+  "expected",
+  "expected_holder",
+  "found",
+  "scanned_at",
+  "scanned_by",
+  "condition",
+  "sim_where_recorded",
+  "whatsapp_running",
+  "result",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Item type",
+   "options": "Inventory Asset\nPhone Line",
+   "reqd": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "item_type",
+   "reqd": 1
+  },
+  {
+   "description": "On the expected list (not an unexpected find).",
+   "fieldname": "expected",
+   "fieldtype": "Check",
+   "label": "Expected",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_holder",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Expected holder",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "found",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Found"
+  },
+  {
+   "fieldname": "scanned_at",
+   "fieldtype": "Datetime",
+   "label": "Scanned at",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "scanned_by",
+   "fieldtype": "Link",
+   "label": "Scanned by",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "label": "Condition",
+   "options": "\nNew\nGood\nFair\nDamaged"
+  },
+  {
+   "fieldname": "sim_where_recorded",
+   "fieldtype": "Check",
+   "label": "SIM where recorded"
+  },
+  {
+   "fieldname": "whatsapp_running",
+   "fieldtype": "Check",
+   "label": "WhatsApp running"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Result",
+   "options": "\nFound\nMissing\nUnexpected\nProblem"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Stock Count Row",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

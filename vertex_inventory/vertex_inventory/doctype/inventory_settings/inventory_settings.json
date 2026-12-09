@@ -11,7 +11,21 @@
   "column_break_1",
   "default_office_location",
   "take_out_return_by",
-  "inactive_line_warning_days"
+  "inactive_line_warning_days",
+  "checks_section",
+  "check_mode",
+  "weekly_check_day",
+  "weekly_check_open",
+  "weekly_check_deadline",
+  "spot_checks_per_team",
+  "column_break_checks",
+  "weekly_reminder_day",
+  "weekly_reminder_time",
+  "weekly_escalate_day",
+  "weekly_escalate_time",
+  "ack_reminder_hours",
+  "alerts_to_role",
+  "weekly_summary_to"
  ],
  "fields": [
   {
@@ -70,12 +84,99 @@
    "fieldname": "inactive_line_warning_days",
    "fieldtype": "Int",
    "label": "Inactive line warning days"
+  },
+  {
+   "description": "All times are Kampala time (System Settings time zone).",
+   "fieldname": "checks_section",
+   "fieldtype": "Section Break",
+   "label": "Weekly checks and alerts"
+  },
+  {
+   "default": "Both",
+   "fieldname": "check_mode",
+   "fieldtype": "Select",
+   "label": "Check mode",
+   "options": "Holder self-check\nIT scan\nBoth"
+  },
+  {
+   "default": "Friday",
+   "fieldname": "weekly_check_day",
+   "fieldtype": "Select",
+   "label": "Weekly check day",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
+  },
+  {
+   "default": "15:00:00",
+   "fieldname": "weekly_check_open",
+   "fieldtype": "Time",
+   "label": "Weekly check opens"
+  },
+  {
+   "default": "18:00:00",
+   "fieldname": "weekly_check_deadline",
+   "fieldtype": "Time",
+   "label": "Weekly check due by"
+  },
+  {
+   "default": "3",
+   "fieldname": "spot_checks_per_team",
+   "fieldtype": "Int",
+   "label": "Spot checks per team"
+  },
+  {
+   "fieldname": "column_break_checks",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Saturday",
+   "fieldname": "weekly_reminder_day",
+   "fieldtype": "Select",
+   "label": "Reminder day",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
+  },
+  {
+   "default": "09:00:00",
+   "fieldname": "weekly_reminder_time",
+   "fieldtype": "Time",
+   "label": "Reminder time"
+  },
+  {
+   "default": "Monday",
+   "fieldname": "weekly_escalate_day",
+   "fieldtype": "Select",
+   "label": "Escalation and summary day",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
+  },
+  {
+   "default": "10:00:00",
+   "fieldname": "weekly_escalate_time",
+   "fieldtype": "Time",
+   "label": "Escalation and summary time"
+  },
+  {
+   "default": "24",
+   "fieldname": "ack_reminder_hours",
+   "fieldtype": "Int",
+   "label": "Remind unacknowledged handovers after (hours)"
+  },
+  {
+   "default": "Inventory Manager",
+   "fieldname": "alerts_to_role",
+   "fieldtype": "Link",
+   "label": "Alerts go to role",
+   "options": "Role"
+  },
+  {
+   "fieldname": "weekly_summary_to",
+   "fieldtype": "Table MultiSelect",
+   "label": "Weekly summary to",
+   "options": "Inventory Summary Recipient"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 15:00:00.000000",
+ "modified": "2026-12-09 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

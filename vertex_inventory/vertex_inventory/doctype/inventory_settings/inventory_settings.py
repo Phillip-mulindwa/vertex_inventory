@@ -4,6 +4,9 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import get_system_timezone, get_time
+
+KAMPALA = "Africa/Kampala"
 
 
 class InventorySettings(Document):
@@ -12,6 +15,17 @@ class InventorySettings(Document):
 			frappe.throw(_("The purchase approval threshold cannot be negative."))
 		if (self.inactive_line_warning_days or 0) < 0:
 			frappe.throw(_("Inactive line warning days cannot be negative."))
+		for field in ("spot_checks_per_team", "ack_reminder_hours"):
+			if (self.get(field) or 0) < 0:
+				frappe.throw(_("{0} cannot be negative.").format(_(self.meta.get_label(field))))
+		if self.weekly_check_open and self.weekly_check_deadline and get_time(self.weekly_check_deadline) <= get_time(
+				self.weekly_check_open):
+			frappe.throw(_("The weekly check must be due after it opens."))
+		zone = get_system_timezone()
+		if zone != KAMPALA:
+			frappe.msgprint(_("All inventory schedules run in the System Settings time zone, which is {0}, not {1}. "
+				"Set it to {1} in System Settings so checks and alerts happen at Kampala times.").format(zone, KAMPALA),
+				title=_("Time zone"), indicator="orange")
 
 
 def default_currency() -> str | None:

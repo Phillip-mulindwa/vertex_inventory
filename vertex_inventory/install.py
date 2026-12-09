@@ -35,6 +35,17 @@ SETTINGS_DEFAULTS = {
 	"default_office_location": "Kampala office",
 	"expense_approval_threshold": 0,
 	"receipt_required_above": 0,
+	"check_mode": "Both",
+	"weekly_check_day": "Friday",
+	"weekly_check_open": "15:00:00",
+	"weekly_check_deadline": "18:00:00",
+	"weekly_reminder_day": "Saturday",
+	"weekly_reminder_time": "09:00:00",
+	"weekly_escalate_day": "Monday",
+	"weekly_escalate_time": "10:00:00",
+	"spot_checks_per_team": 3,
+	"ack_reminder_hours": 24,
+	"alerts_to_role": "Inventory Manager",
 }
 
 

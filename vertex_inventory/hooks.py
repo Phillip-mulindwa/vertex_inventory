@@ -121,11 +121,13 @@ after_install = "vertex_inventory.install.after_install"
 permission_query_conditions = {
 	"Inventory Asset": "vertex_inventory.permissions.asset_conditions",
 	"Phone Line": "vertex_inventory.permissions.line_conditions",
+	"Inventory Movement": "vertex_inventory.permissions.movement_conditions",
 }
 #
 has_permission = {
 	"Inventory Asset": "vertex_inventory.permissions.asset_permission",
 	"Phone Line": "vertex_inventory.permissions.line_permission",
+	"Inventory Movement": "vertex_inventory.permissions.movement_permission",
 }
 
 # DocType Class
@@ -139,6 +141,13 @@ has_permission = {
 # Document Events
 # ---------------
 # Hook on document methods and events
+
+# no one is disabled while still holding inventory
+doc_events = {
+	"User": {
+		"validate": "vertex_inventory.user_guard.block_disable_while_holding",
+	},
+}
 
 # doc_events = {
 # 	"*": {

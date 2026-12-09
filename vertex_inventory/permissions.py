@@ -64,3 +64,54 @@ def asset_permission(doc, ptype=None, user=None, debug=False):
 
 def line_permission(doc, ptype=None, user=None, debug=False):
 	return _allowed(doc, user)
+
+
+# movements --------------------------------------------------------------------------------
+MOVEMENT_SEE_ALL = (MANAGER, CLERK, APPROVER)
+READ_PTYPES = ("read", "select", "print", "email")
+
+
+def movement_conditions(user=None, doctype=None):
+	"""Others see movements they made, that were addressed to them, or that carry an item they
+	(or, for a Team Lead, their team) hold now."""
+	user = user or frappe.session.user
+	if user == "Administrator" or not set(MOVEMENT_SEE_ALL).isdisjoint(frappe.get_roles(user)):
+		return ""
+	u = frappe.db.escape(user)
+	held = f"x.`holder` = {u}"
+	if team := lead_team(user):
+		held += f" or x.`team` = {frappe.db.escape(team)}"
+	return f"""(`tabInventory Movement`.`owner` = {u} or `tabInventory Movement`.`to_user` = {u}
+		or exists (select 1 from `tabInventory Movement Item` i
+			where i.parent = `tabInventory Movement`.name and i.parenttype = 'Inventory Movement'
+			and ((i.item_type = 'Inventory Asset' and i.item in (select x.name from `tabInventory Asset` x where {held}))
+				or (i.item_type = 'Phone Line' and i.item in (select x.name from `tabPhone Line` x where {held})))))"""
+
+
+def _holds_any(doc, user: str) -> bool:
+	team = lead_team(user)
+	for row in doc.get("items") or []:
+		if row.item_type not in ("Inventory Asset", "Phone Line"):
+			continue
+		holder, item_team = frappe.db.get_value(row.item_type, row.item, ["holder", "team"]) or (None, None)
+		if (holder and holder == user) or (team and item_team == team):
+			return True
+	return False
+
+
+def movement_permission(doc, ptype=None, user=None, debug=False):
+	user = user or frappe.session.user
+	roles = set(frappe.get_roles(user))
+	if user == "Administrator" or roles & {MANAGER, CLERK}:
+		return True
+	ptype = ptype or "read"
+	if ptype in READ_PTYPES:
+		if APPROVER in roles:
+			return True
+		return doc.get("owner") == user or doc.get("to_user") == user or _holds_any(doc, user)
+	# write / create / submit: only their own movements (validate limits the types and items; the
+	# role table gives them no cancel, amend or delete)
+	is_new = doc.is_new() if hasattr(doc, "is_new") else not doc.get("name")
+	if ptype == "create" or is_new:
+		return True
+	return doc.get("owner") == user

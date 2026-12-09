@@ -1,0 +1,144 @@
+{
+ "actions": [],
+ "autoname": "LA-.#####",
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "line",
+  "app",
+  "status",
+  "profile_name",
+  "running_on",
+  "column_break_1",
+  "activated_using_person",
+  "activated_using_user",
+  "activated_using_device",
+  "activated_on",
+  "pin_held_by_it",
+  "recovery_email"
+ ],
+ "fields": [
+  {
+   "fieldname": "line",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Line",
+   "options": "Phone Line",
+   "reqd": 1
+  },
+  {
+   "fieldname": "app",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "App",
+   "options": "WhatsApp\nWhatsApp Business\nTelegram\nGmail\nOther",
+   "reqd": 1
+  },
+  {
+   "default": "Running",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Running\nLogged out\nRestricted\nBanned",
+   "reqd": 1
+  },
+  {
+   "fieldname": "profile_name",
+   "fieldtype": "Data",
+   "label": "Profile name"
+  },
+  {
+   "fieldname": "running_on",
+   "fieldtype": "Link",
+   "label": "Running on",
+   "options": "Inventory Asset"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "activated_using_person",
+   "fieldtype": "Data",
+   "label": "Activated using person",
+   "reqd": 1
+  },
+  {
+   "fieldname": "activated_using_user",
+   "fieldtype": "Link",
+   "label": "Activated using user",
+   "options": "User"
+  },
+  {
+   "description": "May be a BYOD device.",
+   "fieldname": "activated_using_device",
+   "fieldtype": "Link",
+   "label": "Activated using device",
+   "options": "Inventory Asset"
+  },
+  {
+   "fieldname": "activated_on",
+   "fieldtype": "Date",
+   "label": "Activated on"
+  },
+  {
+   "fieldname": "pin_held_by_it",
+   "fieldtype": "Check",
+   "label": "PIN held by IT"
+  },
+  {
+   "fieldname": "recovery_email",
+   "fieldtype": "Data",
+   "label": "Recovery email",
+   "options": "Email"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Line Account",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Approver"
+  },
+  {
+   "create": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Clerk",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "profile_name",
+ "track_changes": 1
+}

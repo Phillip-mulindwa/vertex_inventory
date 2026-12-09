@@ -25,7 +25,11 @@
   "weekly_escalate_time",
   "ack_reminder_hours",
   "alerts_to_role",
-  "weekly_summary_to"
+  "weekly_summary_to",
+  "kits_section",
+  "member_kit",
+  "column_break_kits",
+  "lead_kit"
  ],
  "fields": [
   {
@@ -171,12 +175,34 @@
    "fieldtype": "Table MultiSelect",
    "label": "Weekly summary to",
    "options": "Inventory Summary Recipient"
+  },
+  {
+   "description": "What each team member should hold (Team Kit page).",
+   "fieldname": "kits_section",
+   "fieldtype": "Section Break",
+   "label": "Kits"
+  },
+  {
+   "fieldname": "member_kit",
+   "fieldtype": "Link",
+   "label": "Member kit",
+   "options": "Kit Template"
+  },
+  {
+   "fieldname": "column_break_kits",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "lead_kit",
+   "fieldtype": "Link",
+   "label": "Lead / IT partner kit",
+   "options": "Kit Template"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 16:00:00.000000",
+ "modified": "2026-12-09 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

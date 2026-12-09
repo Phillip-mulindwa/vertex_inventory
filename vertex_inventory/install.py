@@ -46,7 +46,12 @@ SETTINGS_DEFAULTS = {
 	"spot_checks_per_team": 3,
 	"ack_reminder_hours": 24,
 	"alerts_to_role": "Inventory Manager",
+	"member_kit": "Scraper kit",
+	"lead_kit": "Team lead kit",
 }
+# settings that name a record: only set while that record exists on the site
+SETTINGS_LINKS = {"default_office_location": "Inventory Location", "member_kit": "Kit Template",
+	"lead_kit": "Kit Template"}
 
 
 def after_install():
@@ -57,10 +62,10 @@ def setup():
 	make_roles()
 	enable_ugx()
 	make_locations()
-	settle_settings()
 	make_categories()
 	mark_data_wipe()
 	make_kits()
+	settle_settings()  # last: some settings name the locations and kits made above
 
 
 def make_roles():
@@ -80,7 +85,7 @@ def settle_settings():
 	for field, value in SETTINGS_DEFAULTS.items():
 		if frappe.db.exists("Singles", {"doctype": "Inventory Settings", "field": field}):
 			continue
-		if field == "default_office_location" and not frappe.db.exists("Inventory Location", value):
+		if field in SETTINGS_LINKS and not frappe.db.exists(SETTINGS_LINKS[field], value):
 			continue  # renamed or removed on this site: leave it for the manager to choose
 		frappe.db.set_single_value("Inventory Settings", field, value)
 

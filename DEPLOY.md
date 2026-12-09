@@ -11,7 +11,9 @@ Do these in order. Nothing here touches the other apps on the site.
 
 1. Frappe Cloud → your **bench group** → **Apps** → **Add app** → *From GitHub*.
 2. Pick `Phillip-mulindwa/vertex_inventory` on the branch you deploy from (merge `develop` there first).
-3. `vertex_outreach` must already be in the bench group: inventory depends on it.
+3. `vertex_outreach` must already be in the bench group: inventory depends on it (`required_apps`).
+   Its **main** branch is enough. Inventory only uses the Team doctype (fields active, team_lead,
+   it_partner, display_name) and `team_of_user` / `members` / `pair` from `team.py`, which are all on main.
 4. Deploy the bench group, choosing only **vertex_inventory** as the changed app.
 5. Site → **Apps** → **Install app** → *vertex_inventory*. Installing runs the migration.
 
@@ -20,14 +22,17 @@ What install creates, only where missing (so later live edits survive):
 - UGX enabled;
 - the "Kampala office" location;
 - the Phones/Laptops categories and the two starter kits;
+- the mobile networks: EE, O2, Vodafone, Three, giffgaff, Lebara, Lycamobile, Voxi (UK) and MTN, Airtel (Uganda);
 - default settings.
 
 It does not change the site's default currency or country.
 
 ## 3. Site settings
 
-1. **System Settings → Time Zone = Africa/Kampala.** Every check, reminder and alert runs on the
-   site's time zone. Inventory Settings warns while it is anything else.
+1. **Time zone: leave System Settings as it is.** Changing it would shift existing outreach data.
+   The schedule times in Inventory Settings are always **Kampala times**. If the site's zone is not
+   Africa/Kampala, the jobs convert, so they still fire at the Kampala times. The Settings form shows
+   each time in Kampala and in site time.
 2. **Currency UGX** is enabled by install. If it isn't, open Currency → UGX → tick Enabled.
 3. **Outgoing Email Account**: set one up and tick *Default Outgoing*. Without it, alerts still
    appear as Desk notifications; nothing fails.
@@ -38,7 +43,9 @@ It does not change the site's default currency or country.
 Open **Inventory Settings** and check:
 - the office location;
 - the take-out return time;
-- inactive line days;
+- inactive line days, and the default country code (+44) for numbers typed with a leading 0;
+- Mobile Network: set *Inactivity warning days* on any network that cuts lines sooner (empty uses
+  the setting above);
 - the approval limits (purchase / expense) and the receipt limit;
 - the weekly check day and times (default Friday 15:00–18:00, reminder Saturday 09:00,
   escalation and summary Monday 10:00);
@@ -48,7 +55,8 @@ Open **Inventory Settings** and check:
 - the member and lead kits;
 - device agreements (warning only until you switch on *Require a device agreement*).
 
-Add the month's **Inventory Exchange Rate** for every non-UGX currency you buy in.
+Add the month's **Inventory Exchange Rate** for every non-UGX currency you buy in (GBP). The
+Overview warns when a month has spending in a currency with no rate.
 
 ## 5. Roles
 
@@ -82,8 +90,10 @@ team names.
    2. Phone lines
    3. Line accounts
    4. Bulk stock
-4. For each: download the template, fill it in (holders are login emails), upload, **Dry run**, fix
-   every listed row, then **Import**.
+4. For each: download the template (or use your prepared file with the same columns), upload, **Dry
+   run**, fix every listed row, then **Import**. Holders can be full names (they must match exactly one
+   enabled user) or login emails; blank means the store. Phones are referred to by their label.
+   Numbers can be UK (+44 / 07…) or Ugandan. A phone can hold several eSIMs.
 
 Each file imports completely or not at all. Keep files to a few hundred rows; split bigger ones by
 team so a single upload never times out.

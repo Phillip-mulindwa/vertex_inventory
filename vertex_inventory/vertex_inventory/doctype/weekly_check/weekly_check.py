@@ -79,7 +79,7 @@ def submit_check(name: str, answers, photo: str | None = None):
 	if doc.docstatus != 0:
 		frappe.throw(_("This check was already submitted."))
 	late = doc.status == "Missed"
-	if late and now_datetime() >= weekly.opens_at(weekly.week_start(doc.week_start) + timedelta(days=7)):
+	if late and weekly.now() >= weekly.opens_at(weekly.week_start(doc.week_start) + timedelta(days=7)):
 		frappe.throw(_("This check closed when the next week's check opened."))
 	settings = weekly.settings()
 	photo = photo or doc.photo

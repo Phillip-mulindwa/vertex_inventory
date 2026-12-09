@@ -3,8 +3,10 @@
 
 """Weeks, holdings and IT follow-ups shared by Weekly Checks, Stock Counts and the schedulers.
 
-Every time is Kampala time: the site's System Settings time zone, read through
-frappe.utils.now_datetime(). Nothing here hardcodes a time zone."""
+Schedule times in Inventory Settings are Kampala times. On a site whose System Settings time zone is
+Kampala they are used as they are; on any other site the clock is converted to Kampala wall time for
+"is it due?" decisions (now()), and Kampala moments back to the site's time (to_system) wherever they
+meet stored timestamps. System Settings is never changed (that would shift outreach data)."""
 
 import random
 from datetime import date, datetime, timedelta
@@ -28,8 +30,37 @@ def settings():
 	return frappe.get_single("Inventory Settings")
 
 
+def schedule_zone() -> str:
+	from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import KAMPALA
+
+	return KAMPALA
+
+
+def _convert(moment: datetime, from_zone: str, to_zone: str) -> datetime:
+	import pytz
+
+	if from_zone == to_zone:
+		return moment
+	return pytz.timezone(from_zone).localize(moment).astimezone(pytz.timezone(to_zone)).replace(tzinfo=None)
+
+
+def to_schedule(moment: datetime) -> datetime:
+	"""A site-time (System Settings) moment as Kampala wall time."""
+	from frappe.utils import get_system_timezone
+
+	return _convert(moment, get_system_timezone(), schedule_zone())
+
+
+def to_system(moment: datetime) -> datetime:
+	"""A Kampala wall-time moment as the site's System Settings time."""
+	from frappe.utils import get_system_timezone
+
+	return _convert(moment, schedule_zone(), get_system_timezone())
+
+
 def now() -> datetime:
-	return now_datetime()
+	"""Kampala wall time now: what every schedule time in Inventory Settings is compared with."""
+	return to_schedule(now_datetime())
 
 
 def week_start(day) -> date:

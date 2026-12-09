@@ -300,3 +300,25 @@ class TestMercyView(MovementCase):
 		items = as_user(MANAGER_USER, screens.person_items, HOLDER)["items"]
 		self.assertEqual({i["name"] for i in items}, {lost, kept, laptop, line})
 		self.assertRefused(as_user, HOLDER, screens.person_items, HOLDER)
+
+
+class TestKampalaSchedule(MovementCase):
+	def test_jobs_fire_at_kampala_time_on_a_utc_site(self):
+		from vertex_inventory import weekly
+		from vertex_inventory.tests.utils import frozen
+
+		zone = frappe.db.get_single_value("System Settings", "time_zone")
+		frappe.db.set_single_value("System Settings", "time_zone", "UTC")
+		frappe.cache.delete_value("time_zone")
+		try:
+			frappe.db.set_single_value("Inventory Settings", "weekly_check_day", "Friday")
+			# 12:00 UTC on Friday is 15:00 in Kampala
+			with frozen("2026-12-11 12:00:00+00:00"):
+				self.assertEqual(weekly.now().strftime("%a %H:%M"), "Fri 15:00")
+				self.assertEqual(weekly.to_system(weekly.now()).strftime("%H:%M"), "12:00")
+			from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import schedule_note
+
+			self.assertIn("Kampala", schedule_note())
+		finally:
+			frappe.db.set_single_value("System Settings", "time_zone", zone)
+			frappe.cache.delete_value("time_zone")

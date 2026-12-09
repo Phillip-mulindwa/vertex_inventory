@@ -76,7 +76,8 @@ class CheckCase(MovementCase):
 		return names
 
 	def run_job(self, job, when):
-		with frozen(when):
+		"""Run `job` at `when`, a Kampala wall time (UTC+3, no daylight saving), whatever the site's zone."""
+		with frozen(when + "+03:00"):
 			job(weekly.now())
 
 	def check_of(self, user, week=WEEK):
@@ -328,8 +329,9 @@ class TestAlerts(CheckCase):
 		move("Check in", [asset])
 		self.assertEqual(frappe.db.get_value(ASSET, asset, "out_overdue"), 0)
 
-	def test_respects_the_system_time_zone(self):
-		"""12:00 UTC is 15:00 in Kampala (UTC+3) but 14:00 in Johannesburg (UTC+2)."""
+	def test_schedule_is_kampala_time_whatever_the_site_zone(self):
+		"""Settings times are Kampala times: the check opens at 15:00 Kampala (12:00 UTC) on a Johannesburg
+		site as on a Kampala one, without System Settings being changed."""
 		self.held(H1, TEAM_A)
 
 		@contextmanager
@@ -342,19 +344,25 @@ class TestAlerts(CheckCase):
 			finally:
 				frappe.local.system_settings = None
 
-		noon_utc = "2026-12-11 12:00:00+00:00"
-		with zone("Africa/Johannesburg"), frozen(noon_utc):
-			schedulers.open_weekly_checks(weekly.now())
-		self.assertIsNone(self.check_of(H1))
-		with zone("Africa/Kampala"), frozen(noon_utc):
-			schedulers.open_weekly_checks(weekly.now())
-		self.assertIsNotNone(self.check_of(H1))
+		for name in ("Africa/Johannesburg", "Africa/Kampala"):
+			with self.subTest(zone=name):
+				with zone(name), frozen("2026-12-11 11:59:00+00:00"):  # 14:59 Kampala
+					schedulers.open_weekly_checks(weekly.now())
+				self.assertIsNone(self.check_of(H1))
+				with zone(name), frozen("2026-12-11 12:00:00+00:00"):  # 15:00 Kampala
+					schedulers.open_weekly_checks(weekly.now())
+				self.assertIsNotNone(self.check_of(H1))
+				frappe.delete_doc("Weekly Check", self.check_of(H1).name, force=True, ignore_permissions=True)
 
-	def test_settings_warn_when_not_kampala(self):
-		frappe.clear_messages()
-		frappe.get_single("Inventory Settings").save()
-		self.assertIn("Africa/Kampala", str(frappe.message_log))
-		frappe.clear_messages()
+	def test_settings_show_kampala_and_site_times(self):
+		from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import schedule_times
+
+		zone = frappe.utils.get_system_timezone()
+		d = schedule_times()
+		self.assertIn("Kampala", d["note"])
+		if zone == "Africa/Johannesburg":  # the test site: an hour behind Kampala
+			opens = next(t for t in d["times"] if t["field"] == "weekly_check_open")
+			self.assertEqual((opens["kampala"], opens["site"]), ("15:00", "14:00"))
 
 	def test_overdue_repair_once(self):
 		asset = make_asset().name

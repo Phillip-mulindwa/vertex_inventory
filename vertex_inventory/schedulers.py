@@ -113,7 +113,7 @@ def ack_reminders(now: datetime):
 	hours = cint(weekly.settings().ack_reminder_hours) or 24
 	for mov in frappe.get_all("Inventory Movement", filters={"docstatus": 1, "movement_type": ["in", NOTIFY_TYPES],
 			"to_holder_type": "Person", "acknowledged_by": ["is", "not set"],
-			"posting_datetime": ["<=", now - timedelta(hours=hours)]}, fields=["name", "owner", "to_user"]):
+			"posting_datetime": ["<=", weekly.to_system(now) - timedelta(hours=hours)]}, fields=["name", "owner", "to_user"]):
 		alerts.once(f"ack:{mov.name}", "Handover not acknowledged", [mov.owner],
 			_("{0} has not acknowledged {1} after {2} hours.").format(mov.to_user, mov.name, hours),
 			"Inventory Movement", mov.name)
@@ -124,7 +124,8 @@ def take_out_overdue(now: datetime):
 	people = sorted(set(managers()) | set(alerts.role_users(weekly.CLERK_ROLE)))
 	for asset in frappe.get_all(ASSET, filters={"out_overnight": 1, "out_since": ["is", "set"]},
 			fields=["name", "holder", "out_since", "out_overdue"]):
-		due = datetime.combine(get_datetime(asset.out_since).date() + timedelta(days=1), back_by)
+		# back by the next morning, Kampala time
+		due = datetime.combine(weekly.to_schedule(get_datetime(asset.out_since)).date() + timedelta(days=1), back_by)
 		if now < due:
 			continue
 		if not asset.out_overdue:

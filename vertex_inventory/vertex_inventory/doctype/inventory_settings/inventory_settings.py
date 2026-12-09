@@ -21,11 +21,41 @@ class InventorySettings(Document):
 		if self.weekly_check_open and self.weekly_check_deadline and get_time(self.weekly_check_deadline) <= get_time(
 				self.weekly_check_open):
 			frappe.throw(_("The weekly check must be due after it opens."))
-		zone = get_system_timezone()
-		if zone != KAMPALA:
-			frappe.msgprint(_("All inventory schedules run in the System Settings time zone, which is {0}, not {1}. "
-				"Set it to {1} in System Settings so checks and alerts happen at Kampala times.").format(zone, KAMPALA),
-				title=_("Time zone"), indicator="orange")
+
+
+
+def schedule_note() -> str:
+	"""Shown above the schedule times: they are Kampala times, and what that is in the site's time."""
+	zone = get_system_timezone()
+	if zone == KAMPALA:
+		return _("Times below are Kampala time (the site's time zone).")
+	from vertex_inventory import weekly
+
+	now_k = weekly.now()
+	return _("Times below are Kampala time. This site's time zone is {0}; jobs convert, so they still fire at the "
+		"Kampala times (Kampala now: {1}, site time now: {2}). System Settings is left unchanged.").format(
+		zone, now_k.strftime("%a %H:%M"), weekly.to_system(now_k).strftime("%a %H:%M"))
+
+
+@frappe.whitelist()
+def schedule_times() -> dict:
+	"""The schedule note plus each schedule time in Kampala and in site time, for the Settings form."""
+	frappe.only_for(("Inventory Manager", "System Manager"))
+	from datetime import datetime
+
+	from vertex_inventory import weekly
+
+	s = frappe.get_single("Inventory Settings")
+	today = weekly.now().date()
+	out = []
+	for field in ("weekly_check_open", "weekly_check_deadline", "weekly_reminder_time", "weekly_escalate_time",
+			"take_out_return_by"):
+		if value := s.get(field):
+			k = datetime.combine(today, get_time(value))
+			out.append({"field": field, "label": _(s.meta.get_label(field)), "kampala": k.strftime("%H:%M"),
+				"site": weekly.to_system(k).strftime("%H:%M")})
+	return {"note": schedule_note(), "zone": get_system_timezone(), "kampala": get_system_timezone() == KAMPALA,
+		"times": out}
 
 
 def default_currency() -> str | None:

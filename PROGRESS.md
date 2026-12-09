@@ -7,6 +7,6 @@ Resume from the first unchecked part. Each part ends with migrate + full app tes
 - [x] Part 2 — Desk pages: IT Desk, My Items, Team Kit, Inventory Overview, Approvals (161 tests OK)
 - [x] Part 3 — Asset labels (QR sticker sheet) (166 tests OK)
 - [x] Part 4 — Count Day import (176 tests OK)
-- [ ] Part 5 — Reports
+- [x] Part 5 — Reports (187 tests OK)
 - [ ] Part 6 — Device Agreement
 - [ ] Part 7 — Hardening, README / RUNBOOK / DEPLOY

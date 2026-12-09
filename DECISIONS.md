@@ -45,3 +45,12 @@ Choices made where the brief left room. One line each: decision — why.
 - Line status on import is Active or Off; Blocked/At risk are left to normal movements after count day.
 - "activated_using device" accepts an asset tag or the owner name of exactly one BYOD asset.
 - Imports run in the web request (fine for a few hundred rows); DEPLOY.md advises splitting very large files.
+
+## Part 5 — reports
+- Export is gated by each report's ref_doctype, where only Inventory Manager has export; money reports are also limited by Report roles (Manager/Approver) and re-checked in code.
+- Money reports: Losses and Write-offs (shows cost to date), Cost of Ownership, both Spend reports, Airtime per Line, Supplier Totals. Repair History has no costs so Clerks can use it (ref doctype Inventory Asset, as Repair Job is owner-only for Clerks).
+- Spend by team/person uses the team and person recorded on each expense; purchases have no team so they appear only in month/category and supplier spend.
+- Purchase lines are converted to UGX by the purchase's own total_ugx/total ratio (the rate frozen at submit).
+- Airtime per Line flags spend on lines that are Off, Disconnected, Lost or Retired *now* (status history per day is not kept).
+- Repair History flags a job when it is the third or later repair of that asset within six months.
+- Warranty and Age lists live assets whose warranty ends between today and N days ahead (default 60).

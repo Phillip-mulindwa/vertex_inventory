@@ -375,6 +375,20 @@ def team_kit(team: str | None = None):
 		team = mine
 	if not team:
 		return {"team": None, "teams": frappe.get_all("Team", filters={"active": 1}, pluck="name", order_by="name")}
+	rows = kit_rows(team)
+	names = {r["user"]: r["name"] for r in rows}
+	week = weekly.check_week(now_datetime())
+	checks = frappe.get_all("Weekly Check", filters={"team": team, "week_start": week},
+		fields=["name", "holder", "status", "docstatus", "lead_verified_by", "submitted_at"], order_by="holder")
+	can_verify = frappe.db.get_value("Team", team, "team_lead") == user
+	for c in checks:
+		c["holder_name"] = names.get(c.holder) or _names([c.holder]).get(c.holder, c.holder)
+		c["can_verify"] = can_verify and c.docstatus == 1 and not c.lead_verified_by and c.holder != user
+	return {"team": team, "label": team_label(team), "week_start": week, "members": rows, "checks": checks}
+
+
+def kit_rows(team: str) -> list[dict]:
+	"""Each member of `team` (and its lead and IT partner): their kit, what they hold, the gaps."""
 	from vertex_outreach.vertex_outreach.doctype.team.team import members, pair
 
 	s = weekly.settings()
@@ -395,14 +409,7 @@ def team_kit(team: str | None = None):
 		gaps = {c: q - cint(held.get(c)) for c, q in want.items() if cint(held.get(c)) < q}
 		rows.append({"user": person, "name": names.get(person, person), "kit": kit, "want": want,
 			"held": {k: cint(v) for k, v in held.items()}, "lines": lines, "gaps": gaps})
-	week = weekly.check_week(now_datetime())
-	checks = frappe.get_all("Weekly Check", filters={"team": team, "week_start": week},
-		fields=["name", "holder", "status", "docstatus", "lead_verified_by", "submitted_at"], order_by="holder")
-	can_verify = frappe.db.get_value("Team", team, "team_lead") == user
-	for c in checks:
-		c["holder_name"] = names.get(c.holder) or _names([c.holder]).get(c.holder, c.holder)
-		c["can_verify"] = can_verify and c.docstatus == 1 and not c.lead_verified_by and c.holder != user
-	return {"team": team, "label": team_label(team), "week_start": week, "members": rows, "checks": checks}
+	return rows
 
 
 # ------------------------------------------------------------------------------ Overview

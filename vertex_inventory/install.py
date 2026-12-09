@@ -46,6 +46,7 @@ def setup():
 	make_locations()
 	settle_settings()
 	make_categories()
+	mark_data_wipe()
 	make_kits()
 
 
@@ -95,6 +96,17 @@ def make_categories():
 			"parent_inventory_category": parent,
 			"is_group": is_group,
 		}).insert(ignore_permissions=True)
+
+
+# categories whose assets are wiped before they are retired
+DATA_WIPE_CATEGORIES = ("Phones", "Laptops")
+
+
+def mark_data_wipe():
+	"""Tick requires_data_wipe on Phones and Laptops, if they exist and it is not set."""
+	for name in DATA_WIPE_CATEGORIES:
+		if frappe.db.get_value("Inventory Category", name, "requires_data_wipe") == 0:
+			frappe.db.set_value("Inventory Category", name, "requires_data_wipe", 1)
 
 
 def make_kits():

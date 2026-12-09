@@ -27,9 +27,6 @@ CLEAR = "clear"
 
 LINE_DEAD = ("Lost", "Retired")
 
-# categories whose assets must be wiped before they are retired (unless they were lost)
-WIPE_PREFIXES = ("PH", "LT")
-
 
 @dataclass(frozen=True)
 class Rule:

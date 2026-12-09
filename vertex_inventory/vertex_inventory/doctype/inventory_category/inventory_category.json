@@ -13,6 +13,7 @@
   "is_group",
   "default_sim_slots",
   "expected_life_months",
+  "requires_data_wipe",
   "specs_section",
   "spec_fields",
   "lft",
@@ -78,6 +79,13 @@
    "label": "Expected life months"
   },
   {
+   "depends_on": "eval:doc.tracking=='Asset'",
+   "description": "Its assets must be wiped before they are retired (unless they were lost).",
+   "fieldname": "requires_data_wipe",
+   "fieldtype": "Check",
+   "label": "Requires data wipe"
+  },
+  {
    "fieldname": "specs_section",
    "fieldtype": "Section Break",
    "label": "Spec fields"
@@ -119,7 +127,7 @@
  "index_web_pages_for_search": 0,
  "is_tree": 1,
  "links": [],
- "modified": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-09 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Category",

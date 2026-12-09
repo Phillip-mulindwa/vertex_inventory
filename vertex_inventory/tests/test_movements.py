@@ -217,6 +217,37 @@ class TestAssetTransitions(MovementCase):
 		doc.submit()
 		self.assertEqual({state(ASSET, lost)["status"], state(ASSET, router)["status"]}, {"Retired"})
 
+	def test_data_wipe_follows_the_category(self):
+		wiped = category("_Test Inv Wiped", "Asset", "WW")
+		frappe.db.set_value("Inventory Category", wiped, "requires_data_wipe", 1)
+		plain = category("_Test Inv Plain", "Asset", "PP")
+		a, b = make_asset(category=wiped).name, make_asset(category=plain).name
+		move("Fault found", [a, b])
+		doc = move("Retire", [a, b], submit=False)
+		approve_as(doc.name)
+		doc.reload()
+		err = self.assertRefused(doc.submit, contains="Data wiped")
+		self.assertIn(a, str(err))
+		doc.reload()
+		doc.set("items", [r for r in doc.items if r.item == b])
+		doc.save()
+		approve_as(doc.name)  # the items changed, so it needs approving again
+		doc.reload()
+		doc.submit()
+		self.assertEqual(state(ASSET, b)["status"], "Retired")
+
+	def test_phones_and_laptops_marked_for_wipe(self):
+		from vertex_inventory.install import mark_data_wipe
+
+		for name in ("Phones", "Laptops"):
+			if frappe.db.exists("Inventory Category", name):
+				frappe.db.set_value("Inventory Category", name, "requires_data_wipe", 0)
+		mark_data_wipe()
+		for name in ("Phones", "Laptops"):
+			if frappe.db.exists("Inventory Category", name):
+				self.assertEqual(frappe.db.get_value("Inventory Category", name, "requires_data_wipe"), 1)
+		self.assertEqual(frappe.db.get_value("Inventory Category", "Printers", "requires_data_wipe"), 0)
+
 	def test_drafts_change_nothing(self):
 		asset = make_asset().name
 		before = state(ASSET, asset)

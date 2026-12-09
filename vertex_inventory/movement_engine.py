@@ -19,7 +19,7 @@ from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime, today
 from vertex_inventory.custody import FLAG
 from vertex_inventory.movement_rules import (
 	ASSET, BULK, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES, STATE_FIELDS, STORE, TO,
-	WIPE_PREFIXES, Rule,
+	Rule,
 )
 from vertex_inventory.permissions import APPROVER, CLERK, MANAGER
 from vertex_outreach.vertex_outreach.doctype.team.team import team_of_user
@@ -220,7 +220,7 @@ def _data_wiped(ctx):
 	if ctx.before["status"] == "Lost or stolen" or ctx.mov.data_wiped:
 		return
 	category = frappe.db.get_value(ASSET, ctx.row.item, "category")
-	if frappe.db.get_value("Inventory Category", category, "tag_prefix") in WIPE_PREFIXES:
+	if frappe.db.get_value("Inventory Category", category, "requires_data_wipe"):
 		fail(_("{0}: tick Data wiped before retiring a {1}.").format(label(ctx.row), category))
 
 

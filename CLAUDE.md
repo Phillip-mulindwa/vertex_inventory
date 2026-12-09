@@ -22,7 +22,7 @@ Inventory Settings (single), Inventory Category (tree; Asset/Bulk, tag_prefix), 
 Inventory Supplier, Inventory Asset (VTX-{tag_prefix}-#### / BYOD-####, named in the controller so
 numbers are never reused), Phone Line (named by number, +256...), Line Account, Bulk Item (stock rows),
 Kit Template, Inventory Movement, Inventory Exchange Rate, Equipment Purchase, Equipment Expense,
-Airtime Batch, Repair Job, Inventory Alert Log, Stock Count, Weekly Check (plus their child tables).
+Airtime Batch, Repair Job, Inventory Alert Log, Stock Count, Weekly Check, Device Agreement (plus child tables).
 
 ## Custody protection (`custody.py`)
 - Status/custody fields on Inventory Asset and Phone Line, and Bulk Item stock rows, change ONLY
@@ -58,6 +58,14 @@ Airtime Batch, Repair Job, Inventory Alert Log, Stock Count, Weekly Check (plus 
 - Weekly Checks and Stock Counts never change records: they raise DRAFT movements (with source_name) and
   IT to-dos (ToDo role Inventory Clerk). Mark/Clear at risk are system-only movements (SYSTEM_FLAG).
 - Tests freeze time with `tests.utils.frozen()` (freezegun is not installed); never use the real clock.
+
+## Screens, imports, reports
+- Desk pages (`vertex_inventory/page/`): IT Desk, My Items, Team Kit, Inventory Overview, Approvals,
+  Count Day. Their server side is `screens.py` / `count_day.py`; every whitelisted method checks the
+  caller itself and makes the same movements a form would. Shared CSS/JS: `public/` (scoped `.vxi`).
+- Count day: dry run = real import in a savepoint, rolled back; import keeps a file only if every row passes.
+- Labels: `labels.py` (QR = asset URL). 13 script reports in `report/`; export follows ref_doctype
+  (Manager only); money reports call `report_utils.money_only()`.
 
 ## Tests (frappe test framework, `vertex_inventory/tests/`)
 - Migrate first after DocType changes. Whole app: `bench --site vertex.localhost run-tests --app vertex_inventory`

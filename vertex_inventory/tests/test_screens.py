@@ -24,7 +24,9 @@ class TestITDesk(CheckCase):
 		self.assertIn("Issue", [a["type"] for a in card["actions"]])
 		self.assertNotIn("Return", [a["type"] for a in card["actions"]])  # not held
 		self.assertEqual(as_user(CLERK_USER, screens.lookup, "0772 500 101")["name"], line)
-		self.assertRefused(as_user, CLERK_USER, screens.lookup, "zzz-nothing")
+		missing = as_user(CLERK_USER, screens.lookup, "zzz-nothing")  # an answer, not an error
+		self.assertTrue(missing["not_found"])
+		self.assertIn("zzz-nothing", missing["message"])
 
 	def test_only_staff_use_the_desk(self):
 		asset = make_asset().name
@@ -124,6 +126,8 @@ class TestTeamKitAndOverview(CheckCase):
 		self.held(H1, TEAM_A)  # H1 is team A's IT partner: one phone of the two
 		data = as_user(LEAD, screens.team_kit)
 		self.assertEqual(data["team"], TEAM_A)
+		self.assertEqual(weekly.DAYS[data["check_day"].weekday()], weekly.settings().weekly_check_day)
+		self.assertEqual(weekly.week_start(data["check_day"]), data["week_start"])
 		row = next(m for m in data["members"] if m["user"] == H1)
 		self.assertEqual(row["gaps"], {phones(): 1})
 		self.assertRefused(as_user, OUTSIDER, screens.team_kit)

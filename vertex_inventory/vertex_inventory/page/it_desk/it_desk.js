@@ -75,6 +75,11 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 		code = ui.code_from_scan(code);
 		if (!code) return;
 		ui.call("lookup", { code }).then((card) => {
+			if (card.not_found) {
+				current = null;
+				$main.html(`<div class="vxi-card vxi-empty">${esc(card.message)}</div>`);
+				return $input.trigger("select");
+			}
 			show(card);
 			$input.val("").trigger("focus");
 		});
@@ -130,7 +135,7 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 			const d = new frappe.ui.Dialog({
 				title: __("Issue a kit"),
 				fields: [
-					{ fieldname: "user", fieldtype: "Link", options: "User", label: __("Person"), reqd: 1 },
+					{ fieldname: "user", fieldtype: "Link", options: "User", label: __("Person"), reqd: 1, only_select: 1 },
 					{ fieldname: "kit", fieldtype: "Select", label: __("Kit"), reqd: 1, options: kits.map((k) => k.name).join("\n") },
 					{ fieldname: "result", fieldtype: "HTML" },
 				],

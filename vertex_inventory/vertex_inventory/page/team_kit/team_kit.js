@@ -10,7 +10,7 @@ frappe.pages["team-kit"].on_page_load = function (wrapper) {
 	const { page, $root } = ui.page(wrapper, __("Team Kit"));
 	const CHECK = "vertex_inventory.vertex_inventory.doctype.weekly_check.weekly_check.";
 	let team = frappe.utils.get_url_arg("team") || null;
-	const picker = page.add_field({ fieldname: "team", fieldtype: "Link", options: "Team", label: __("Team"),
+	const picker = page.add_field({ fieldname: "team", fieldtype: "Link", options: "Team", label: __("Team"), only_select: 1,
 		change: () => { team = picker.get_value() || null; load(); } });
 	picker.$wrapper.toggle(frappe.user.has_role(["Inventory Manager", "Inventory Clerk", "Inventory Approver"]));
 
@@ -34,7 +34,7 @@ frappe.pages["team-kit"].on_page_load = function (wrapper) {
 			<div class="vxi-card"><h3>${__("Kit")} <span class="vxi-muted">${__("held / kit; orange = short")}</span></h3>
 				<div class="vxi-scroll"><table class="vxi-table"><tr><th>${__("Member")}</th>${cats.map((c) => `<th>${esc(c)}</th>`).join("")}<th>${__("Lines")}</th></tr>
 				${rows || `<tr><td class="vxi-empty">${__("No members.")}</td></tr>`}</table></div></div>
-			<div class="vxi-card"><h3>${__("Weekly checks")} · ${__("week of {0}", [frappe.datetime.str_to_user(d.week_start)])}</h3>${checks}</div>`);
+			<div class="vxi-card"><h3>${__("Weekly checks")} · ${__("Check of {0}", [moment(d.check_day).format("ddd D MMM")])}</h3>${checks}</div>`);
 		$root.off("click").on("click", "[data-verify]", function () {
 			ui.call(CHECK + "lead_verify", { name: d.checks[$(this).data("verify")].name }).then(() => {
 				ui.toast(__("Verified."));

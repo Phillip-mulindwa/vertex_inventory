@@ -25,7 +25,7 @@ DESK_ACTIONS = {
 	ASSET: ("Issue", "Return", "Transfer", "Take out", "Check in", "Report lost", "Found", "Fault found", "Pass check",
 		"Send to repair", "Retire"),
 	LINE: ("Issue line", "Return line", "Transfer line", "Insert SIM", "Remove SIM", "Mark active", "Mark off",
-		"Mark blocked", "Report line lost", "Retire line"),
+		"Mark blocked", "Mark disconnected", "Report line lost", "Retire line"),
 }
 HEADER_FIELDS = ("to_holder_type", "to_user", "to_team", "to_location", "reason", "police_reference", "data_wiped",
 	"repairer", "fault", "expected_return_date")
@@ -94,22 +94,22 @@ def dialog_fields(movement_type: str) -> list[dict]:
 		fields += [
 			{"fieldname": "to_holder_type", "fieldtype": "Select", "label": _("To"), "options": "Person\nTeam",
 				"default": "Person", "reqd": 1},
-			{"fieldname": "to_user", "fieldtype": "Link", "options": "User", "label": _("Person"),
+			{"fieldname": "to_user", "fieldtype": "Link", "only_select": 1, "options": "User", "label": _("Person"),
 				"depends_on": "eval:doc.to_holder_type=='Person'", "mandatory_depends_on": "eval:doc.to_holder_type=='Person'"},
-			{"fieldname": "to_team", "fieldtype": "Link", "options": "Team", "label": _("Team"),
+			{"fieldname": "to_team", "fieldtype": "Link", "only_select": 1, "options": "Team", "label": _("Team"),
 				"depends_on": "eval:doc.to_holder_type=='Team'", "mandatory_depends_on": "eval:doc.to_holder_type=='Team'"},
 		]
 	if rule.location == REQUIRED or movement_type in ("Issue", "Return", "Transfer"):
-		fields.append({"fieldname": "to_location", "fieldtype": "Link", "options": "Inventory Location",
+		fields.append({"fieldname": "to_location", "fieldtype": "Link", "only_select": 1, "options": "Inventory Location",
 			"label": _("Location"), "reqd": int(rule.location == REQUIRED)})
 	if "condition" in (rule.effects or ()) or "condition_given" in (rule.checks or ()):
 		fields.append({"fieldname": "condition", "fieldtype": "Select", "label": _("Condition"),
 			"options": "\nNew\nGood\nFair\nDamaged", "reqd": int(movement_type in ("Return", "Pass check"))})
 	if movement_type == "Insert SIM":
-		fields += [{"fieldname": "device", "fieldtype": "Link", "options": ASSET, "label": _("Phone"), "reqd": 1},
+		fields += [{"fieldname": "device", "fieldtype": "Link", "only_select": 1, "options": ASSET, "label": _("Phone"), "reqd": 1},
 			{"fieldname": "slot", "fieldtype": "Select", "options": "\nSlot 1\nSlot 2\neSIM", "label": _("Slot"), "reqd": 1}]
 	if movement_type == "Send to repair":
-		fields += [{"fieldname": "repairer", "fieldtype": "Link", "options": "Inventory Supplier", "label": _("Repairer"),
+		fields += [{"fieldname": "repairer", "fieldtype": "Link", "only_select": 1, "options": "Inventory Supplier", "label": _("Repairer"),
 			"reqd": 1}, {"fieldname": "fault", "fieldtype": "Small Text", "label": _("Fault"), "reqd": 1},
 			{"fieldname": "expected_return_date", "fieldtype": "Date", "label": _("Expected back")}]
 	if "data_wiped" in (rule.checks or ()):
@@ -166,9 +166,9 @@ def find(code: str) -> tuple[str, str] | None:
 def lookup(code: str):
 	_staff()
 	found = find(code)
-	if not found:
-		frappe.throw(_("Nothing matches {0}. Try the tag, IMEI, serial number or phone number.").format(code),
-			title=_("Not found"))
+	if not found:  # a normal answer, not an error: the page shows it
+		return {"not_found": True, "message": _("Nothing matches {0}. Try the tag, IMEI, serial number or phone number.")
+			.format((code or "").strip())}
 	return card(*found)
 
 
@@ -384,7 +384,9 @@ def team_kit(team: str | None = None):
 	for c in checks:
 		c["holder_name"] = names.get(c.holder) or _names([c.holder]).get(c.holder, c.holder)
 		c["can_verify"] = can_verify and c.docstatus == 1 and not c.lead_verified_by and c.holder != user
-	return {"team": team, "label": team_label(team), "week_start": week, "members": rows, "checks": checks}
+	check_day = weekly.at(week, weekly.settings().weekly_check_day or "Friday", "00:00:00").date()
+	return {"team": team, "label": team_label(team), "week_start": week, "check_day": check_day, "members": rows,
+		"checks": checks}
 
 
 def kit_rows(team: str) -> list[dict]:

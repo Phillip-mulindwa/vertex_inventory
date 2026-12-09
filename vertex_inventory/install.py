@@ -56,16 +56,21 @@ SETTINGS_DEFAULTS = {
 	"member_kit": "Scraper kit",
 	"lead_kit": "Team lead kit",
 }
-# settings that name a record: only set while that record exists on the site
+# Settings that name a record are only set while that record exists. They have NO default in the
+# DocType JSON: Frappe's init_singles() validates single defaults at install, before after_install
+# has created the records (that broke the first live install).
 SETTINGS_LINKS = {"default_office_location": "Inventory Location", "member_kit": "Kit Template",
-	"lead_kit": "Kit Template"}
+	"lead_kit": "Kit Template", "default_currency": "Currency", "alerts_to_role": "Role"}
 
 
 def after_install():
-	setup()
+	ensure_inventory_setup()
 
 
-def setup():
+def ensure_inventory_setup():
+	"""The one setup: roles, UGX, locations, categories, kits, networks, settings. Everything only when
+	missing, so it is safe on a fresh site, a half-installed one (after_install never ran) and on every
+	migrate. Used by after_install and by the patches initial_setup / ensure_inventory_setup."""
 	make_roles()
 	enable_ugx()
 	make_locations()
@@ -83,15 +88,21 @@ def make_roles():
 
 
 def enable_ugx():
-	"""Turn on the existing UGX currency; no other field of it is touched."""
-	if frappe.db.exists("Currency", "UGX") and not frappe.db.get_value("Currency", "UGX", "enabled"):
+	"""Turn on UGX (creating it on a site that has no currencies yet); no other field of it is touched."""
+	if not frappe.db.exists("Currency", "UGX"):
+		frappe.get_doc({"doctype": "Currency", "currency_name": "UGX", "enabled": 1, "symbol": "USh",
+			"fraction_units": 100, "smallest_currency_fraction_value": 1, "number_format": "#,###"}).insert(
+			ignore_permissions=True)
+	elif not frappe.db.get_value("Currency", "UGX", "enabled"):
 		frappe.db.set_value("Currency", "UGX", "enabled", 1, update_modified=False)
 
 
 def settle_settings():
-	"""Fill in only the settings that have never been set."""
+	"""Fill in only the settings that are empty (never set, or left blank by a failed install)."""
 	for field, value in SETTINGS_DEFAULTS.items():
-		if frappe.db.exists("Singles", {"doctype": "Inventory Settings", "field": field}):
+		current = frappe.db.sql("select value from `tabSingles` where doctype = 'Inventory Settings' and field = %s",
+			field)
+		if current and current[0][0] not in (None, ""):
 			continue
 		if field in SETTINGS_LINKS and not frappe.db.exists(SETTINGS_LINKS[field], value):
 			continue  # renamed or removed on this site: leave it for the manager to choose

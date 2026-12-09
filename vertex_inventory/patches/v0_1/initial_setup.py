@@ -4,8 +4,8 @@
 """The app was installed before its after_install existed: run it once (roles, UGX, starting
 data; all only when missing)."""
 
-from vertex_inventory.install import setup
+from vertex_inventory.install import ensure_inventory_setup
 
 
 def execute():
-	setup()
+	ensure_inventory_setup()

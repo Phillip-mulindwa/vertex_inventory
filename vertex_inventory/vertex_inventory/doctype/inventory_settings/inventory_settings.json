@@ -37,7 +37,6 @@
  ],
  "fields": [
   {
-   "default": "UGX",
    "fieldname": "default_currency",
    "fieldtype": "Link",
    "label": "Default currency",
@@ -73,7 +72,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "default": "Kampala office",
    "description": "Where issued and transferred items are recorded when the movement gives no location.",
    "fieldname": "default_office_location",
    "fieldtype": "Link",
@@ -175,7 +173,6 @@
    "label": "Remind unacknowledged handovers after (hours)"
   },
   {
-   "default": "Inventory Manager",
    "fieldname": "alerts_to_role",
    "fieldtype": "Link",
    "label": "Alerts go to role",
@@ -231,7 +228,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-10 11:00:00.000000",
+ "modified": "2026-12-11 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

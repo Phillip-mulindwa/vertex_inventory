@@ -11,3 +11,4 @@ vertex_inventory.patches.v0_1.finance_settings
 vertex_inventory.patches.v0_1.check_settings
 vertex_inventory.patches.v0_1.kit_settings
 vertex_inventory.patches.v0_1.mobile_networks
+vertex_inventory.patches.v0_1.ensure_inventory_setup

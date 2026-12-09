@@ -86,7 +86,7 @@ RULES: dict[str, Rule] = {
 	"Mark active": Rule(LINE, not_from=LINE_DEAD, to_status="Active", effects=("checked_working", "unblock")),
 	"Mark off": Rule(LINE, not_from=LINE_DEAD, to_status="Off"),
 	"Mark blocked": Rule(LINE, not_from=LINE_DEAD, to_status="Blocked", needs=("reason",), effects=("block",)),
-	"Report line lost": Rule(LINE, not_from=LINE_DEAD, to_status="Lost"),
+	"Report line lost": Rule(LINE, not_from=LINE_DEAD, to_status="Lost", self_service=True),
 	"Retire line": Rule(LINE, not_from=("Retired",), to_status="Retired", custody=STORE, approval=True,
 		checks=("loose",)),
 	# bulk items -----------------------------------------------------------------------------

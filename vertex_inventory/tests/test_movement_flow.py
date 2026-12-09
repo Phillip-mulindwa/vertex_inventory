@@ -234,6 +234,14 @@ class TestMovementPermissions(MovementCase):
 		as_user(HOLDER, move, "Report lost", [mine])
 		self.assertEqual(state(ASSET, mine)["status"], "Lost or stolen")
 
+	def test_normal_user_reports_own_line_lost(self):
+		mine = move("Issue line", [make_line("0772000221").name], to_holder_type="Person", to_user=HOLDER).items[0].item
+		theirs = move("Issue line", [make_line("0772000222").name], to_holder_type="Person", to_user=OTHER).items[0].item
+		self.assertRefused(as_user, HOLDER, move, "Report line lost", [theirs], contains="not held by you")
+		self.assertRefused(as_user, HOLDER, move, "Mark off", [mine], contains="only record")
+		as_user(HOLDER, move, "Report line lost", [mine])
+		self.assertEqual(state(LINE, mine)["status"], "Lost")
+
 	def test_only_manager_cancels(self):
 		make_user(MANAGER_USER, "Inventory Manager")
 		doc = as_user(CLERK_USER, move, "Issue", [make_asset().name], to_holder_type="Person", to_user=HOLDER)

@@ -57,3 +57,34 @@ class TestByod(MovementCase):
 		line = make_line("0772900001").name
 		self.assertRefused(move, "Insert SIM", [{"item": line, "device": phone, "slot": "Slot 1"}],
 			contains="only an eSIM")
+
+
+class TestLost(MovementCase):
+	def setUp(self):
+		super().setUp()
+		make_user(MANAGER_USER, "Inventory Manager")
+		make_user("inv.approver@example.com", "Inventory Approver")
+
+	def test_one_checklist_and_alerts_and_accounts_untouched(self):
+		phone = make_asset(category=phones(), mdm_enrolled=1, label="SCR-LOST").name
+		move("Issue", [phone], to_holder_type="Person", to_user=HOLDER)
+		line = make_line("0772900011").name
+		move("Insert SIM", [{"item": line, "device": phone, "slot": "Slot 1"}])
+		acc = frappe.get_doc({"doctype": "Line Account", "line": line, "app": "WhatsApp", "status": "Running",
+			"running_on": phone, "activated_using_person": "Faven"}).insert()
+		mov = move("Report lost", [phone], reason="Left in a taxi")
+		todos = frappe.get_all("ToDo", filters={"reference_name": mov.name}, pluck="description")
+		self.assertEqual(len(todos), 1)
+		text = frappe.utils.strip_html(todos[0])
+		for part in ("Lock and wipe SCR-LOST", f"Block the SIM {line}", f"Sign out or move WhatsApp on {line}",
+				"write it off or charge"):
+			self.assertIn(part, text)
+		for user in (MANAGER_USER, "inv.approver@example.com"):
+			self.assertTrue(frappe.db.exists("Notification Log", {"for_user": user, "document_name": mov.name}))
+		self.assertEqual(frappe.db.get_value("Line Account", acc.name, "status"), "Running")
+
+	def test_lost_line_alone(self):
+		line = make_line("0772900012").name
+		move("Issue line", [line], to_holder_type="Person", to_user=HOLDER)
+		mov = move("Report line lost", [line])
+		self.assertEqual(frappe.db.count("ToDo", {"reference_name": mov.name}), 1)

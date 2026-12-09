@@ -99,6 +99,9 @@ class InventoryMovement(Document):
 	def on_submit(self):
 		check_self_service(self)
 		engine.submit(self)
+		from vertex_inventory import lost
+
+		lost.on_lost(self)
 		if self.movement_type in NOTIFY_TYPES and self.to_holder_type == "Person" and self.to_user \
 				and not frappe.flags.get(QUIET_FLAG):
 			approval.notify(self.to_user, _("{0} items were issued to you on {1}. Please acknowledge.").format(

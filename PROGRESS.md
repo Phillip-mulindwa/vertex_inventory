@@ -15,7 +15,7 @@ Resume from the first unchecked part. Each part ends with migrate + full app tes
 Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-deploy fixes".
 - [x] 1 Dialogs: no .finally on frappe.call; disable/close/refresh/re-enable on every page
 - [x] 2 BYOD never company stock; only eSIM moves on BYOD
-- [ ] 3 Report lost: alert + one IT checklist ToDo
+- [x] 3 Report lost: alert + one IT checklist ToDo
 - [ ] 4 Return of a phone with SIMs: keep with phone or remove; server refuses a person's line left in a store phone
 - [ ] 5 Approvals / IT Desk details, "Approved, ready to submit", Last movements timestamps
 - [ ] 6 Line Register "Registered under"; IT Desk accounts show the number

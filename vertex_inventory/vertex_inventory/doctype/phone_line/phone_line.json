@@ -5,6 +5,7 @@
  "engine": "InnoDB",
  "field_order": [
   "number",
+  "sim_type",
   "network",
   "iccid",
   "registered_under",
@@ -37,7 +38,7 @@
  ],
  "fields": [
   {
-   "description": "Saved as +256XXXXXXXXX; 0772\u2026 is converted.",
+   "description": "Saved as +256XXXXXXXXX; 0772… is converted.",
    "fieldname": "number",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -45,6 +46,15 @@
    "reqd": 1,
    "set_only_once": 1,
    "unique": 1
+  },
+  {
+   "fieldname": "sim_type",
+   "fieldtype": "Select",
+   "label": "SIM type",
+   "options": "Physical SIM\neSIM",
+   "default": "Physical SIM",
+   "in_list_view": 1,
+   "in_standard_filter": 1
   },
   {
    "fieldname": "network",
@@ -257,7 +267,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 15:00:00.000000",
+ "modified": "2026-12-10 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Phone Line",

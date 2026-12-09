@@ -58,8 +58,11 @@ class InventoryAsset(SettingsCurrency, Document):
 				frappe.throw(_("Enter the BYOD owner's name."), title=_("Owner missing"))
 
 	def check_identifiers(self):
-		for field in ("serial_no", "imei_1", "imei_2"):
+		for field in ("serial_no", "imei_1", "imei_2", "label"):
 			self.set(field, clean(self.get(field)))
+		if self.label and (dup := frappe.db.get_value("Inventory Asset", {"label": self.label, "name": ["!=", self.name or ""]})):
+			frappe.throw(_("Label {0} is already on {1}.").format(self.label, dup), frappe.UniqueValidationError,
+				title=_("Duplicate label"))
 		check_imei(self.imei_1, _("IMEI 1"))
 		check_imei(self.imei_2, _("IMEI 2"))
 		if self.imei_1 and self.imei_1 == self.imei_2:

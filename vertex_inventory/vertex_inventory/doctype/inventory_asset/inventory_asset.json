@@ -7,6 +7,7 @@
   "category",
   "make",
   "model",
+  "label",
   "condition",
   "column_break_details",
   "ownership",
@@ -72,6 +73,16 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "label": "Model"
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Label",
+   "unique": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1,
+   "description": "The name written on the phone or sticker (e.g. SCR-07). Unique when set; found by the IT Desk search and the scan box, printed on labels."
   },
   {
    "default": "New",
@@ -352,7 +363,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 12:00:00.000000",
+ "modified": "2026-12-10 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Asset",

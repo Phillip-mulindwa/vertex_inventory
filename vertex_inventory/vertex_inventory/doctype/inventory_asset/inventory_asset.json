@@ -51,7 +51,8 @@
    "label": "Category",
    "link_filters": "[[\"Inventory Category\",\"tracking\",\"=\",\"Asset\"]]",
    "options": "Inventory Category",
-   "reqd": 1
+   "reqd": 1,
+   "set_only_once": 1
   },
   {
    "fieldname": "make",
@@ -83,7 +84,8 @@
    "in_standard_filter": 1,
    "label": "Ownership",
    "options": "Company\nPersonal (BYOD)",
-   "reqd": 1
+   "reqd": 1,
+   "set_only_once": 1
   },
   {
    "depends_on": "eval:doc.ownership=='Personal (BYOD)'",
@@ -286,7 +288,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-09 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Asset",

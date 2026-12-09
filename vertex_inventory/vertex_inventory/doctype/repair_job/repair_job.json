@@ -1,0 +1,204 @@
+{
+ "actions": [],
+ "autoname": "REP-.YYYY.-.####",
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "asset",
+  "repairer",
+  "fault",
+  "column_break_head",
+  "status",
+  "expected_return",
+  "sent_on",
+  "returned_on",
+  "outcome_section",
+  "outcome",
+  "parts_replaced",
+  "repair_warranty_until",
+  "column_break_outcome",
+  "cost",
+  "currency",
+  "links_section",
+  "send_movement",
+  "return_movement",
+  "expense"
+ ],
+ "fields": [
+  {
+   "fieldname": "asset",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Asset",
+   "options": "Inventory Asset",
+   "reqd": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "repairer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Repairer",
+   "options": "Inventory Supplier",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fault",
+   "fieldtype": "Small Text",
+   "label": "Fault",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_head",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Open\nReturned\nClosed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_return",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expected return"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Date",
+   "label": "Sent on",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "returned_on",
+   "fieldtype": "Date",
+   "label": "Returned on",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "outcome_section",
+   "fieldtype": "Section Break",
+   "label": "Outcome"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "label": "Outcome",
+   "no_copy": 1,
+   "options": "\nFixed\nNot fixable",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parts_replaced",
+   "fieldtype": "Small Text",
+   "label": "Parts replaced"
+  },
+  {
+   "fieldname": "repair_warranty_until",
+   "fieldtype": "Date",
+   "label": "Repair warranty until"
+  },
+  {
+   "fieldname": "column_break_outcome",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cost",
+   "fieldtype": "Currency",
+   "label": "Cost",
+   "no_copy": 1,
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "links_section",
+   "fieldtype": "Section Break",
+   "label": "Linked"
+  },
+  {
+   "fieldname": "send_movement",
+   "fieldtype": "Link",
+   "label": "Send movement",
+   "no_copy": 1,
+   "options": "Inventory Movement",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_movement",
+   "fieldtype": "Link",
+   "label": "Return movement",
+   "no_copy": 1,
+   "options": "Inventory Movement",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expense",
+   "fieldtype": "Link",
+   "label": "Expense",
+   "no_copy": 1,
+   "options": "Equipment Expense",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-09 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Repair Job",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "if_owner": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Clerk",
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Approver"
+  }
+ ],
+ "search_fields": "asset,repairer,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

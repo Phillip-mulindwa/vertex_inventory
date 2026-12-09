@@ -22,7 +22,7 @@ Inventory Settings (single), Inventory Category (tree; Asset/Bulk, tag_prefix), 
 Inventory Supplier, Inventory Asset (VTX-{tag_prefix}-#### / BYOD-####, named in the controller so
 numbers are never reused), Phone Line (named by number, +256...), Line Account, Bulk Item (stock rows),
 Kit Template, Inventory Movement, Inventory Exchange Rate, Equipment Purchase, Equipment Expense,
-Airtime Batch, Repair Job (plus their child tables).
+Airtime Batch, Repair Job, Inventory Alert Log, Stock Count, Weekly Check (plus their child tables).
 
 ## Custody protection (`custody.py`)
 - Status/custody fields on Inventory Asset and Phone Line, and Bulk Item stock rows, change ONLY
@@ -51,9 +51,17 @@ Airtime Batch, Repair Job (plus their child tables).
 - Manager/Approver/Clerk see all records; Inventory Team Lead sees their team's; everyone sees
   what they hold. Only Inventory Manager exports. Prices (permlevel 1): Manager edits, Approver reads.
 
+## Checks and schedulers (`schedulers.py`, `weekly.py`, `alerts.py`)
+- One cron entry (every 15 min) runs `schedulers.run()`; each job decides from
+  `frappe.utils.now_datetime()` (System Settings time zone = Kampala on live) whether it is due.
+  Never hardcode a time zone. Every alert claims a unique Inventory Alert Log key first (no double sends).
+- Weekly Checks and Stock Counts never change records: they raise DRAFT movements (with source_name) and
+  IT to-dos (ToDo role Inventory Clerk). Mark/Clear at risk are system-only movements (SYSTEM_FLAG).
+- Tests freeze time with `tests.utils.frozen()` (freezegun is not installed); never use the real clock.
+
 ## Tests (frappe test framework, `vertex_inventory/tests/`)
 - Migrate first after DocType changes. Whole app: `bench --site vertex.localhost run-tests --app vertex_inventory`
 - One module: `bench --site vertex.localhost run-tests --module vertex_inventory.tests.test_protection`
 
 ## Reporting
-Report back in under 15 lines.
+Report back briefly (the brief sets the line limit). Track parts in PROGRESS.md, choices in DECISIONS.md.

@@ -1,0 +1,12 @@
+# Progress
+
+Resume from the first unchecked part. Each part ends with migrate + full app tests + commits.
+
+- [x] Phases 1–3 (records, movements, finance) and the lost-line fix
+- [x] Part 1 — Phase 4: weekly checks, stock counts, alerts, schedulers (149 tests OK)
+- [ ] Part 2 — Desk pages: IT Desk, My Items, Team Kit, Inventory Overview, Approvals
+- [ ] Part 3 — Asset labels (QR sticker sheet)
+- [ ] Part 4 — Count Day import
+- [ ] Part 5 — Reports
+- [ ] Part 6 — Device Agreement
+- [ ] Part 7 — Hardening, README / RUNBOOK / DEPLOY

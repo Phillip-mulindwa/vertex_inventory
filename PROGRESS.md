@@ -27,4 +27,4 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 12 eSIM support
 - [x] 13 Mercy's Overview: Missing right now, People table
 - [x] 14 Kampala schedule times, required_apps on outreach main, DEPLOY/RUNBOOK
-- [ ] Full suite, migrate, build, report
+- [x] Full suite (226 OK), migrate, build, report

@@ -16,9 +16,10 @@ from vertex_inventory.tests.utils import (
 ASSET_HEAD = "category,make,model,imei_1,ownership,byod_owner_name,location,holder\n"
 
 
-def upload(content: str, name="count.csv") -> str:
-	return frappe.get_doc({"doctype": "File", "file_name": name, "content": content, "is_private": 1}).insert(
-		ignore_permissions=True).file_url
+def upload(content: str, name="count.csv", user=MANAGER_USER) -> str:
+	"""The manager uploads the file, as on the Count Day page."""
+	return as_user(user, lambda: frappe.get_doc({"doctype": "File", "file_name": name, "content": content,
+		"is_private": 1}).insert().file_url)
 
 
 class CountDayCase(MovementCase):

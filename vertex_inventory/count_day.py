@@ -132,6 +132,7 @@ def parse(kind: str, content) -> list[dict]:
 
 def _file_content(file_url: str):
 	file = frappe.get_doc("File", {"file_url": file_url})
+	file.check_permission("read")
 	return file.get_content()
 
 

@@ -65,3 +65,12 @@ Choices made where the brief left room. One line each: decision — why.
 - Stock Count rows: expected / expected holder / scan stamps are set only by create_count and scan; rows added by hand are Unexpected.
 - Count-day import checks the uploader can read the File.
 - Other apps' uncommitted changes (frappe, hrms, library_management, livestock_management) predate this work (Feb–Apr 2026) and were left untouched.
+
+## Browser-review fixes (2026-12-10)
+- Count-day lines accept Active, Off, Blocked, Disconnected. Blocked needs blocked_on (not in the future) and blocked_reason; those columns are refused on other statuses.
+- A blocked line is imported through a "Mark blocked" movement posted on its blocked_on date; "Mark blocked" now takes blocked_on from the movement's posting date (today unless back-dated), so history and the line agree.
+- No movement could set Disconnected, so a new "Mark disconnected" line movement was added (rules table, IT Desk); like Mark active it clears any block.
+- Line accounts already accepted Banned and Restricted (their Select options); now covered by a test.
+- Every Link field on the custom pages and IT Desk dialogs is only_select (no "Create a new …").
+- Team Kit heading shows the check day ("Check of Fri 11 Dec"), worked out from week_start and the settings' check day.
+- IT Desk lookup with no match returns {not_found, message}; the page shows it inline — no exception, no console traceback.

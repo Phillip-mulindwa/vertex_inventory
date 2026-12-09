@@ -1,0 +1,101 @@
+# Copyright (c) 2026, Vertex International Recruitment and contributors
+# For license information, please see license.txt
+
+"""Shared helpers for the inventory tests. Nothing here names a live team: tests make their own."""
+
+import json
+from contextlib import contextmanager
+
+import frappe
+from frappe.tests.utils import FrappeTestCase
+
+from vertex_inventory.validators import luhn_ok
+
+
+class InventoryTestCase(FrappeTestCase):
+	"""Every test starts as Administrator and is rolled back afterwards."""
+
+	def setUp(self):
+		frappe.set_user("Administrator")
+		frappe.flags.inventory_movement = False
+
+	def tearDown(self):
+		frappe.flags.inventory_movement = False
+		frappe.set_user("Administrator")
+		frappe.local.form_dict = frappe._dict()
+		frappe.db.rollback()
+
+
+@contextmanager
+def movement():
+	"""What a Phase 2 inventory movement will do around its saves."""
+	frappe.flags.inventory_movement = True
+	try:
+		yield
+	finally:
+		frappe.flags.inventory_movement = False
+
+
+def imei(seed: int) -> str:
+	"""A valid 15-digit IMEI built from `seed`."""
+	base = f"35{seed:012d}"
+	return next(base + str(d) for d in range(10) if luhn_ok(base + str(d)))
+
+
+def category(name: str, tracking: str, prefix: str | None = None, slots: int = 0) -> str:
+	"""The category with tag `prefix` (or `name`), made if missing."""
+	if prefix and (existing := frappe.db.get_value("Inventory Category", {"tag_prefix": prefix})):
+		return existing
+	if frappe.db.exists("Inventory Category", name):
+		return name
+	return frappe.get_doc({
+		"doctype": "Inventory Category", "category_name": name, "tracking": tracking,
+		"tag_prefix": prefix, "default_sim_slots": slots,
+	}).insert().name
+
+
+def phones() -> str:
+	return category("Phones", "Asset", "PH", 2)
+
+
+def laptops() -> str:
+	return category("Laptops", "Asset", "LT")
+
+
+def location(name: str = "_Test Inv Store") -> str:
+	if not frappe.db.exists("Inventory Location", name):
+		frappe.get_doc({"doctype": "Inventory Location", "location_name": name}).insert()
+	return name
+
+
+def make_asset(**kw):
+	return frappe.get_doc({"doctype": "Inventory Asset", "category": phones(), "make": "Test", **kw}).insert()
+
+
+def make_line(number: str, **kw):
+	return frappe.get_doc({"doctype": "Phone Line", "number": number, "network": "MTN", **kw}).insert()
+
+
+def make_user(email: str, *roles: str) -> str:
+	if not frappe.db.exists("User", email):
+		frappe.get_doc({
+			"doctype": "User", "email": email, "first_name": email.split("@")[0],
+			"send_welcome_email": 0, "roles": [{"role": r} for r in roles],
+		}).insert(ignore_permissions=True)
+	frappe.clear_cache(user=email)
+	return email
+
+
+def make_team(name: str, lead: str | None = None) -> str:
+	if not frappe.db.exists("Team", name):
+		frappe.get_doc({"doctype": "Team", "team_name": name, "team_lead": lead, "active": 1}).insert(
+			ignore_permissions=True)
+	return name
+
+
+def rest_update(doctype: str, name: str, data: dict):
+	"""PUT /api/resource/<doctype>/<name>, as the REST API runs it."""
+	from frappe.api.v1 import update_doc
+
+	frappe.local.form_dict = frappe._dict(data=json.dumps(data))
+	return update_doc(doctype, name)

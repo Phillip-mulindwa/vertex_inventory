@@ -17,6 +17,7 @@ from vertex_inventory.movement_rules import (
 	APPROVAL_TYPES, ASSET, BULK, NOTIFY_TYPES, RULES, SELF_SERVICE_TYPES, item_types,
 )
 from vertex_inventory.permissions import APPROVER, MANAGER
+from vertex_inventory.vertex_inventory.doctype.device_agreement.device_agreement import check_handover
 
 ROW_KEY = ("item_type", "item", "qty", "condition", "device", "slot", "from_location", "to_location")
 
@@ -68,6 +69,8 @@ class InventoryMovement(Document):
 			frappe.throw(_("{0} is made only by an Equipment Purchase.").format(_(self.movement_type)))
 		self.guard_acknowledgement()
 		check_self_service(self)
+		if self.docstatus == 0 and self.movement_type in NOTIFY_TYPES and not frappe.flags.get(QUIET_FLAG):
+			check_handover(self, final=False)
 
 	# approval (vertex_inventory.approval)
 	def needs_approval(self) -> bool:
@@ -88,6 +91,10 @@ class InventoryMovement(Document):
 		if before and (self.acknowledged_by, str(self.acknowledged_at or "")) != (
 				before.acknowledged_by, str(before.acknowledged_at or "")):
 			frappe.throw(_("Only the recipient can acknowledge, with the Acknowledge action."), frappe.PermissionError)
+
+	def before_submit(self):
+		if self.movement_type in NOTIFY_TYPES and not frappe.flags.get(QUIET_FLAG):
+			check_handover(self, final=True)
 
 	def on_submit(self):
 		check_self_service(self)

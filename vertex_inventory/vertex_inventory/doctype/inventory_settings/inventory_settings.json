@@ -29,7 +29,10 @@
   "kits_section",
   "member_kit",
   "column_break_kits",
-  "lead_kit"
+  "lead_kit",
+  "agreement_section",
+  "require_device_agreement",
+  "current_agreement_version"
  ],
  "fields": [
   {
@@ -197,12 +200,30 @@
    "fieldtype": "Link",
    "label": "Lead / IT partner kit",
    "options": "Kit Template"
+  },
+  {
+   "fieldname": "agreement_section",
+   "fieldtype": "Section Break",
+   "label": "Device agreements"
+  },
+  {
+   "default": "0",
+   "description": "Off: handing devices to someone without an agreement only warns. On: it is refused.",
+   "fieldname": "require_device_agreement",
+   "fieldtype": "Check",
+   "label": "Require a device agreement before handing over"
+  },
+  {
+   "description": "When set, only agreements of this version count.",
+   "fieldname": "current_agreement_version",
+   "fieldtype": "Data",
+   "label": "Current agreement version"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 18:00:00.000000",
+ "modified": "2026-12-09 21:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

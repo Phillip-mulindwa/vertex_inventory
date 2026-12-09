@@ -19,7 +19,7 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 4 Return of a phone with SIMs: keep with phone or remove; server refuses a person's line left in a store phone
 - [x] 5 Approvals / IT Desk details, "Approved, ready to submit", Last movements timestamps
 - [x] 6 Line Register "Registered under"; IT Desk accounts show the number
-- [ ] 7 Small fixes (agreement warning once, item plurals, check-in reason, dry-run errors, category, names, loading)
+- [x] 7 Small fixes (dry-run errors and "No category X" are part of 11)
 - [x] 8 Line card / form header: registered under, sim type, where, activated using; number search answers all
 - [ ] 9 UK numbers, Mobile Network doctype, import duplicates, lost-line checklist by country, GBP rate warning
 - [ ] 10 Inventory Asset.label

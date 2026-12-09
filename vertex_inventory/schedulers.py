@@ -14,6 +14,7 @@ from frappe.utils import cint, flt, fmt_money, get_datetime, get_time, getdate
 from vertex_inventory import alerts, weekly
 from vertex_inventory.movement_engine import save_record
 from vertex_inventory.movement_rules import ASSET, LINE, LINE_DEAD, NOTIFY_TYPES
+from vertex_inventory.validators import items_text
 
 
 def run():
@@ -56,8 +57,8 @@ def open_weekly_checks(now: datetime):
 				continue
 			doc = create(holder, week, items)
 			alerts.once(f"weekly-open:{doc.name}", "Weekly check", [holder],
-				_("Your weekly device check is open: confirm the {0} items you hold by {1}.").format(
-					len(items), get_time(s.weekly_check_deadline).strftime("%H:%M")), doc.doctype, doc.name)
+				_("Your weekly device check is open: confirm the {0} you hold by {1}.").format(
+					items_text(len(items)), get_time(s.weekly_check_deadline).strftime("%H:%M")), doc.doctype, doc.name)
 	if s.check_mode != "Holder self-check":
 		from vertex_inventory.vertex_inventory.doctype.stock_count.stock_count import make_count
 

@@ -51,15 +51,17 @@ def _names(users) -> dict:
 
 
 def team_label(team: str | None) -> str:
-	"""The team as vertex_outreach shows it ("<IT partner>'s team", else "<lead>'s team"), read-only."""
+	"""The Team's display name if set, else "<IT partner's full name>'s team", else "<lead's full name>'s team"
+	(read from the Team record; full names, never user ids)."""
 	if not team:
 		return ""
-	try:
-		from vertex_outreach.operations.setup import display_team
-
-		return display_team(team) or team
-	except Exception:
+	t = frappe.db.get_value("Team", team, ["display_name", "team_lead", "it_partner"], as_dict=True)
+	if not t:
 		return team
+	if (t.display_name or "").strip():
+		return t.display_name.strip()
+	person = t.it_partner or t.team_lead
+	return _("{0}'s team").format(frappe.utils.get_fullname(person)) if person else team
 
 
 def _rule_allows(rule, item_type: str, doc) -> bool:
@@ -125,7 +127,7 @@ def dialog_fields(movement_type: str, doc=None) -> list[dict]:
 		fields.append({"fieldname": "data_wiped", "fieldtype": "Check", "label": _("Data wiped")})
 	if movement_type in ("Report lost", "Report line lost"):
 		fields.append({"fieldname": "police_reference", "fieldtype": "Data", "label": _("Police reference")})
-	if movement_type != "Send to repair":
+	if movement_type not in ("Send to repair", "Check in"):  # checking back in needs no reason
 		fields.append({"fieldname": "reason", "fieldtype": "Small Text", "label": _("Reason"),
 			"reqd": int("reason" in (rule.needs or ()) or rule.approval)})
 	return fields

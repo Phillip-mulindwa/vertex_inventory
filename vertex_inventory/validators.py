@@ -15,6 +15,11 @@ def clean(value) -> str | None:
 	return value or None
 
 
+def items_text(n: int) -> str:
+	""""1 item" / "3 items"."""
+	return _("1 item") if int(n) == 1 else _("{0} items").format(n)
+
+
 def luhn_ok(digits: str) -> bool:
 	total = 0
 	for i, ch in enumerate(reversed(digits)):

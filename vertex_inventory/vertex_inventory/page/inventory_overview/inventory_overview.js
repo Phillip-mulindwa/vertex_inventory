@@ -12,7 +12,10 @@ frappe.pages["inventory-overview"].on_page_load = function (wrapper) {
 		"Warranty and Age", "Spend by Month and Category", "Spend by Team and Person", "Repair History",
 		"Airtime per Line", "Supplier Totals", "Weekly Accountability", "Item History"];
 
-	const load = () => ui.call("overview").then(render);
+	const load = () => {
+		if (!$root.children().length) $root.html(`<div class="vxi-card vxi-empty">${__("Loading the overview…")}</div>`);
+		return ui.call("overview").then(render, () => $root.html(`<div class="vxi-card vxi-empty">${__("The overview could not be loaded.")}</div>`));
+	};
 	const stat = (label, value) => `<div class="vxi-card"><div class="vxi-muted">${esc(label)}</div><div class="vxi-stat">${esc(value)}</div></div>`;
 	const counts = (obj) => ui.list(Object.entries(obj).sort(), ([k, v]) => `<li><span>${ui.pill(k)}</span><b>${v}</b></li>`);
 

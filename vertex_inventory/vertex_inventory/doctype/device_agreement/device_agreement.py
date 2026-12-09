@@ -29,7 +29,9 @@ def check_handover(movement, final: bool):
 	"""Warn on save, and refuse on submit if the settings require an agreement."""
 	if not (movement.to_holder_type == "Person" and movement.to_user) or has_agreement(movement.to_user):
 		return
-	message = _("{0} has no signed device agreement on file.").format(movement.to_user)
+	message = _("{0} has no signed device agreement on file.").format(frappe.utils.get_fullname(movement.to_user))
 	if final and frappe.db.get_single_value("Inventory Settings", "require_device_agreement"):
 		frappe.throw(message + " " + _("Add their Device Agreement first."), title=_("Device agreement needed"))
+	if final:
+		return  # the warning was shown when the draft was saved: once, not again on submit
 	frappe.msgprint(message + " " + _("Please get one signed."), title=_("Device agreement"), indicator="orange")

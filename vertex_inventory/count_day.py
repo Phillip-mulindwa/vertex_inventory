@@ -18,7 +18,7 @@ from vertex_inventory import alerts
 from vertex_inventory.custody import SYSTEM_FLAG
 from vertex_inventory.movement_rules import ASSET, BULK, LINE
 from vertex_inventory.permissions import MANAGER
-from vertex_inventory.validators import normalise_number
+from vertex_inventory.validators import items_text, normalise_number
 
 MAX_ROWS = 3000
 LINE_IMPORT_STATUSES = ("Active", "Off", "Blocked", "Disconnected")
@@ -327,8 +327,8 @@ def run(kind: str, rows: list[dict], keep: bool) -> dict:
 		return {"ok": not errors, "kept": False, "rows": len(rows), "errors": errors,
 			"preview": done[:20] if not errors else []}
 	for holder, items in received.items():
-		alerts.notify([holder], _("Count day: {0} items are recorded as yours. Please confirm them on My Items.")
-			.format(len(items)))
+		alerts.notify([holder], _("Count day: {0} recorded as yours. Please confirm them on My Items.")
+			.format(items_text(len(items))))
 	return {"ok": True, "kept": True, "rows": len(rows), "errors": [], "created": [d["name"] for d in done]}
 
 

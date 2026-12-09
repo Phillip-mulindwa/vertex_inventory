@@ -80,8 +80,11 @@ class TestAssets(CountDayCase):
 		url = upload(csv)
 		r = as_user(MANAGER_USER, count_day.dry_run, "assets", url)
 		self.assertFalse(r["ok"])
-		self.assertEqual([e["line"] for e in r["errors"]], [3, 4, 5, 6])
-		self.assertIn("nobody@example.com", r["errors"][2]["error"])
+		# both rows with the same IMEI are named, with each other's line
+		self.assertEqual([e["line"] for e in r["errors"]], [2, 3, 4, 5, 6])
+		self.assertIn("appears twice in this file, lines 2 and 4", r["errors"][0]["error"])
+		self.assertIn("No category No Such Category", r["errors"][1]["error"])
+		self.assertIn("nobody@example.com", r["errors"][3]["error"])
 		r = as_user(MANAGER_USER, count_day.import_file, "assets", url)
 		self.assertFalse(r["kept"])
 		self.assertFalse(self.created("imei_1", imei(720)))  # the good row was not kept either
@@ -100,7 +103,7 @@ class TestAssets(CountDayCase):
 	def test_template_download(self):
 		frappe.local.response = frappe._dict()
 		as_user(MANAGER_USER, count_day.download_template, "lines")
-		self.assertTrue(frappe.local.response.filecontent.startswith("number,network"))
+		self.assertTrue(frappe.local.response.filecontent.startswith("number,holder,sim_type"))
 		self.assertEqual(count_day.parse("lines", frappe.local.response.filecontent), [])  # example row is skipped
 
 
@@ -122,7 +125,8 @@ class TestLinesAccountsBulk(CountDayCase):
 		csv = ("number,network,status,holder,device,slot\n0772600103,MTN,Busy,,,\n0772600104,MTN,Off,,VTX-NOPE-9999,Slot 1\n"
 			"0772600105,MTN,Off,,,\n0772600105,MTN,Off,,,\n")
 		r = as_user(MANAGER_USER, count_day.dry_run, "lines", upload(csv))
-		self.assertEqual([e["line"] for e in r["errors"]], [2, 3, 5])
+		self.assertEqual([e["line"] for e in r["errors"]], [2, 3, 4, 5])
+		self.assertIn("appears twice in this file, lines 4 and 5", r["errors"][2]["error"])
 
 	def test_accounts_by_tag_and_byod_owner_name(self):
 		as_user(MANAGER_USER, count_day.import_file, "assets", upload(self.assets_csv(
@@ -174,7 +178,8 @@ class TestLineStatuses(CountDayCase):
 			"0772600206,MTN,Off,2026-11-20,Why\n0772600207,MTN,Blocked,2099-01-01,Future\n"
 			"0772600208,MTN,Lost,,\n0772600209,MTN,Blocked,20/11/2026x,Bad date\n")
 		r = as_user(MANAGER_USER, count_day.dry_run, "lines", upload(csv))
-		self.assertEqual([e["line"] for e in r["errors"]], [2, 3, 4, 5, 6, 7])
+		# a Blocked line without a date or reason is blocked on the import day "at count day"
+		self.assertEqual([e["line"] for e in r["errors"]], [4, 5, 6, 7])
 
 	def test_accounts_accept_banned_and_restricted(self):
 		as_user(MANAGER_USER, count_day.import_file, "lines", upload("number,network\n0772600210,MTN\n"))
@@ -185,3 +190,70 @@ class TestLineStatuses(CountDayCase):
 		as_user(MANAGER_USER, count_day.import_file, "accounts", upload(csv.rsplit("\n", 2)[0] + "\n"))
 		self.assertEqual(sorted(frappe.get_all("Line Account", filters={"line": "+256772600210"}, pluck="status")),
 			["Banned", "Restricted"])
+
+
+class TestPreparedFiles(CountDayCase):
+	"""The four files exactly as prepared for count day: phones by label, people by full name, +44 numbers,
+	a BYOD phone holding several eSIMs."""
+
+	def setUp(self):
+		super().setUp()
+		frappe.db.set_value("User", HOLDER, {"first_name": "Jane", "last_name": "Countday"})
+		frappe.db.set_value("User", HOLDER, "full_name", "Jane Countday")
+
+	ASSETS = ("label,category,make,model,ownership,byod_owner_name,holder,location,condition,purchase_price,currency,"
+		"purchase_date,supplier,note\n"
+		"SCR-01,{cat},Samsung,A15,Company,,Jane Countday,{loc},Good,650000,,2026-01-15,_Test Inv Count Shop,\n"
+		"SCR-02,{cat},Tecno,Spark 20,Company,,,{loc},Fair,,,,,spare\n"
+		"FAVEN-PHONE,{cat},Apple,iPhone 13,Personal (BYOD),Faven Countday,Jane Countday,{loc},Good,,,,,own phone\n")
+	LINES = ("number,holder,sim_type,network,status,registered_under,purpose,in_device,slot,note\n"
+		"07700 900201,Jane Countday,Physical SIM,EE,Active,Vertex International,,SCR-01,Slot 1,\n"
+		"+447700900202,Jane Countday,eSIM,,Active,Faven Countday,,FAVEN-PHONE,eSIM,\n"
+		"447700900203,,eSIM,Three,Active,Vertex International,,FAVEN-PHONE,eSIM,\n"
+		"07700900204,,eSIM,giffgaff,Off,,,FAVEN-PHONE,eSIM,\n"
+		"0772900205,,Physical SIM,MTN,Blocked,,,,,\n")
+	ACCOUNTS = ("number,app,running_on,activated_using_person,activated_using_device,status,pin_held_by_it,note\n"
+		"07700900201,WhatsApp,SCR-01,Faven Countday,FAVEN-PHONE,Running,Yes,\n"
+		"+447700900202,WhatsApp Business,FAVEN-PHONE,Unknown,,Running,No,\n"
+		"07700900203,Telegram,,,,Logged out,,\n")
+
+	def test_prepared_files_import_as_is(self):
+		cat = phones()
+		r = as_user(MANAGER_USER, count_day.import_file, "assets", upload(self.ASSETS.format(cat=cat, loc=self.loc)))
+		self.assertTrue(r["kept"], r)
+		scr1 = frappe.db.get_value(ASSET, {"label": "SCR-01"})
+		byod = frappe.db.get_value(ASSET, {"label": "FAVEN-PHONE"})
+		self.assertEqual((state(ASSET, scr1)["holder"], frappe.db.get_value(ASSET, scr1, "supplier")),
+			(HOLDER, "_Test Inv Count Shop"))
+		self.assertTrue(frappe.db.exists("Inventory Supplier", "_Test Inv Count Shop"))
+		self.assertEqual(frappe.db.get_value(ASSET, scr1, "currency"), "UGX")
+		self.assertEqual(state(ASSET, byod)["status"], "In store")  # a BYOD phone is never issued
+		from vertex_inventory.tests.utils import frozen
+
+		with frozen("2026-12-10 10:00:00"):
+			r = as_user(MANAGER_USER, count_day.import_file, "lines", upload(self.LINES))
+		self.assertTrue(r["kept"], r)
+		self.assertEqual(state(LINE, "+447700900201")["in_device"], scr1)
+		esims = frappe.get_all(LINE, filters={"in_device": byod, "in_slot": "eSIM"}, pluck="name", order_by="name")
+		self.assertEqual(esims, ["+447700900202", "+447700900203", "+447700900204"])
+		blocked = state(LINE, "+256772900205")
+		self.assertEqual((blocked["status"], blocked["blocked_reason"], str(blocked["blocked_on"])),
+			("Blocked", "Blocked at count day", "2026-12-10"))
+		self.assertEqual(state(LINE, "+447700900203")["holder_type"], "Store")
+		r = as_user(MANAGER_USER, count_day.import_file, "accounts", upload(self.ACCOUNTS))
+		self.assertTrue(r["kept"], r)
+		acc = frappe.get_doc("Line Account", {"line": "+447700900201"})
+		self.assertEqual((acc.running_on, acc.activated_using_device, acc.pin_held_by_it), (scr1, byod, 1))
+		self.assertEqual(frappe.db.get_value("Line Account", {"line": "+447700900203"}, "activated_using_person"),
+			"Unknown")
+
+	def test_row_errors_name_the_person_and_the_repeat(self):
+		csv = ("number,holder,sim_type,network,status,registered_under,purpose,in_device,slot,note\n"
+			"07700900211,Nobody Atall,eSIM,Nonet,Busy,,,NO-SUCH,eSIM,\n"
+			"07700900212,,,,,,,,,\n+447700900212,,,,,,,,,\n")
+		r = as_user(MANAGER_USER, count_day.dry_run, "lines", upload(csv))
+		first = r["errors"][0]["error"]
+		for bit in ("No active user called Nobody Atall", "No network Nonet", "Busy is not a status",
+				"No phone with label or tag NO-SUCH"):
+			self.assertIn(bit, first)
+		self.assertIn("appears twice in this file, lines 3 and 4", r["errors"][1]["error"])

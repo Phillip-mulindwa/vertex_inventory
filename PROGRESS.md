@@ -23,7 +23,7 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 8 Line card / form header: registered under, sim type, where, activated using; number search answers all
 - [x] 9 UK numbers (duplicate-in-file error is part of 11), Mobile Network doctype, import duplicates, lost-line checklist by country, GBP rate warning
 - [x] 10 Inventory Asset.label
-- [ ] 11 Count-day import in the prepared format
+- [x] 11 Count-day import in the prepared format
 - [x] 12 eSIM support
 - [ ] 13 Mercy's Overview: Missing right now, People table
 - [ ] 14 Kampala schedule times, required_apps on outreach main, DEPLOY/RUNBOOK

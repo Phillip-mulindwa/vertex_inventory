@@ -16,7 +16,8 @@
   "activated_using_device",
   "activated_on",
   "pin_held_by_it",
-  "recovery_email"
+  "recovery_email",
+  "notes"
  ],
  "fields": [
   {
@@ -96,11 +97,16 @@
    "fieldtype": "Data",
    "label": "Recovery email",
    "options": "Email"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 10:00:00.000000",
+ "modified": "2026-12-10 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Line Account",

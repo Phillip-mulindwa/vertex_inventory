@@ -306,16 +306,21 @@ class TestLineTransitions(MovementCase):
 	def test_sim_slot_rules(self):
 		phone = make_asset(sim_slots=1).name
 		esim_phone = make_asset(sim_slots=1, has_esim=1).name
-		a, b, c = (make_line(f"077200012{i}").name for i in range(3))
+		a, c = (make_line(f"077200012{i}").name for i in (0, 2))
+		b = make_line("0772000121", sim_type="eSIM").name
 		self.assertRefused(move, "Insert SIM", [a], contains="choose the device")
 		self.assertRefused(move, "Insert SIM", [{"item": a, "device": phone, "slot": "Slot 2"}], contains="has no Slot 2")
-		self.assertRefused(move, "Insert SIM", [{"item": a, "device": phone, "slot": "eSIM"}], contains="has no eSIM")
+		self.assertRefused(move, "Insert SIM", [{"item": b, "device": phone, "slot": "eSIM"}], contains="has no eSIM")
+		self.assertRefused(move, "Insert SIM", [{"item": a, "device": esim_phone, "slot": "eSIM"}],
+			contains="is a physical SIM")
+		self.assertRefused(move, "Insert SIM", [{"item": b, "device": esim_phone, "slot": "Slot 1"}],
+			contains="is an eSIM")
 		move("Insert SIM", [{"item": a, "device": phone, "slot": "Slot 1"}])
 		s = state(LINE, a)
 		self.assertEqual((s["location_kind"], s["in_device"], s["in_slot"]), ("In phone", phone, "Slot 1"))
-		self.assertRefused(move, "Insert SIM", [{"item": b, "device": phone, "slot": "Slot 1"}],
+		self.assertRefused(move, "Insert SIM", [{"item": c, "device": phone, "slot": "Slot 1"}],
 			contains="already holds")
-		self.assertRefused(move, "Insert SIM", [{"item": a, "device": esim_phone, "slot": "eSIM"}],
+		self.assertRefused(move, "Insert SIM", [{"item": a, "device": esim_phone, "slot": "Slot 1"}],
 			contains="remove the SIM first")
 		move("Insert SIM", [{"item": b, "device": esim_phone, "slot": "eSIM"}])
 		for status in ("Lost or stolen", "Retired", "In repair"):
@@ -371,7 +376,8 @@ class TestLineTransitions(MovementCase):
 
 	def test_lost_phone_takes_its_sims(self):
 		phone = self.issued(sim_slots=2, has_esim=1)
-		a, b, c = (make_line(f"077200015{i}").name for i in range(3))
+		a, c = (make_line(f"077200015{i}").name for i in (0, 2))
+		b = make_line("0772000151", sim_type="eSIM").name
 		move("Insert SIM", [{"item": a, "device": phone, "slot": "Slot 1"},
 			{"item": b, "device": phone, "slot": "eSIM"}])
 		doc = move("Report lost", [phone])

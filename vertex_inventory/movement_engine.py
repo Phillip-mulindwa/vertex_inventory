@@ -242,10 +242,17 @@ def _slot_free(ctx):
 			label(row), row.device, device.byod_owner_name or _("a person")))
 	if device.status in DEAD_DEVICE:
 		fail(_("{0}: {1} is {2}; a SIM cannot go into it.").format(label(row), row.device, device.status))
+	esim = frappe.db.get_value(LINE, row.item, "sim_type") == "eSIM"
+	if esim and row.slot != "eSIM":
+		fail(_("{0} is an eSIM: install it in the eSIM slot.").format(label(row)))
+	if not esim and row.slot == "eSIM":
+		fail(_("{0} is a physical SIM: put it in Slot 1 or Slot 2.").format(label(row)))
 	exists = {"Slot 1": cint(device.sim_slots) >= 1, "Slot 2": cint(device.sim_slots) >= 2, "eSIM": cint(device.has_esim)}
 	if not exists.get(row.slot):
 		fail(_("{0}: {1} has no {2}.").format(label(row), row.device, row.slot))
-	if taken := frappe.db.get_value(LINE, {"in_device": row.device, "in_slot": row.slot, "name": ["!=", row.item]}):
+	# Slot 1 and Slot 2 hold one SIM each; a phone can hold any number of eSIMs
+	if row.slot != "eSIM" and (taken := frappe.db.get_value(LINE, {"in_device": row.device, "in_slot": row.slot,
+			"name": ["!=", row.item]})):
 		fail(_("{0}: {1} of {2} already holds {3}.").format(label(row), row.slot, row.device, taken))
 
 

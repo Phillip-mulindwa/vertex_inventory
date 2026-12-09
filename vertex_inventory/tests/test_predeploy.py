@@ -244,3 +244,37 @@ class TestLabel(MovementCase):
 		self.assertEqual(as_user(CLERK_USER, screens.lookup, "SCR-07")["name"], phone)
 		self.assertIn(phone, [h["name"] for h in as_user(CLERK_USER, screens.search, "SCR-0")])
 		self.assertIn("SCR-07", labels.sheet_html([phone]))
+
+
+class TestEsims(MovementCase):
+	def test_many_esims_in_one_phone_and_on_the_card(self):
+		make_user(CLERK_USER, "Inventory Clerk")
+		phone = byod_phone()
+		esims = [make_line(f"0770090006{i}", network="EE", sim_type="eSIM").name for i in range(3)]
+		move("Insert SIM", [{"item": n, "device": phone, "slot": "eSIM"} for n in esims])
+		card = as_user(CLERK_USER, screens.item_card, ASSET, phone)
+		self.assertEqual(sorted(s["name"] for s in card["esims"]), sorted(esims))
+		line_card = as_user(CLERK_USER, screens.item_card, LINE, esims[0])
+		self.assertEqual([a["label"] for a in line_card["actions"] if a["type"] == "Remove SIM"], ["Remove eSIM"])
+		move("Remove SIM", [esims[0]])
+		self.assertEqual(state(LINE, esims[0])["location_kind"], "Loose")
+
+	def test_esim_report_flags_personal_phones(self):
+		from frappe.desk.query_report import run
+
+		phone = byod_phone()
+		line = make_line("07700900071", network="EE", sim_type="eSIM").name
+		move("Insert SIM", [{"item": line, "device": phone, "slot": "eSIM"}])
+		rows = [r for r in run("eSIMs by Device", filters={})["result"] if isinstance(r, dict) and r.get("line") == line]
+		self.assertEqual(rows[0]["device"], phone)
+		self.assertEqual(rows[0]["personal"], 1)
+
+	def test_cannot_disable_an_owner_whose_phone_holds_company_esims(self):
+		owner = make_user("inv.faven@example.com")
+		phone = make_asset(category=phones(), ownership=BYOD, byod_owner_name="Faven", byod_owner_user=owner,
+			has_esim=1).name
+		line = make_line("07700900072", network="EE", sim_type="eSIM").name
+		move("Insert SIM", [{"item": line, "device": phone, "slot": "eSIM"}])
+		user = frappe.get_doc("User", owner)
+		user.enabled = 0
+		self.assertRefused(user.save, contains="Company eSIMs are still installed")

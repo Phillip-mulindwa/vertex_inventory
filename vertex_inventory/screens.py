@@ -117,8 +117,10 @@ def dialog_fields(movement_type: str, doc=None) -> list[dict]:
 		fields.append({"fieldname": "condition", "fieldtype": "Select", "label": _("Condition"),
 			"options": "\nNew\nGood\nFair\nDamaged", "reqd": int(movement_type in ("Return", "Pass check"))})
 	if movement_type == "Insert SIM":
+		esim = doc is not None and doc.get("sim_type") == "eSIM"
 		fields += [{"fieldname": "device", "fieldtype": "Link", "only_select": 1, "options": ASSET, "label": _("Phone"), "reqd": 1},
-			{"fieldname": "slot", "fieldtype": "Select", "options": "\nSlot 1\nSlot 2\neSIM", "label": _("Slot"), "reqd": 1}]
+			{"fieldname": "slot", "fieldtype": "Select", "label": _("Slot"), "reqd": 1,
+				**({"options": "eSIM", "default": "eSIM", "read_only": 1} if esim else {"options": "\nSlot 1\nSlot 2"})}]
 	if movement_type == "Send to repair":
 		fields += [{"fieldname": "repairer", "fieldtype": "Link", "only_select": 1, "options": "Inventory Supplier", "label": _("Repairer"),
 			"reqd": 1}, {"fieldname": "fault", "fieldtype": "Small Text", "label": _("Fault"), "reqd": 1},
@@ -189,6 +191,13 @@ def phone_line_summary(name: str) -> dict:
 	return line_summary(name)
 
 
+def action_label(movement_type: str, doc) -> str:
+	"""What the button says: "Install eSIM" / "Remove eSIM" for an eSIM line."""
+	if doc.get("sim_type") == "eSIM" and movement_type in ("Insert SIM", "Remove SIM"):
+		return _("Install eSIM") if movement_type == "Insert SIM" else _("Remove eSIM")
+	return _(movement_type)
+
+
 def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 	doc = frappe.get_doc(item_type, name)
 	out = {"item_type": item_type, "name": name, "status": doc.status, "holder_type": doc.holder_type,
@@ -198,14 +207,21 @@ def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 			location=doc.location, condition=doc.condition, out_overnight=doc.out_overnight, out_overdue=doc.out_overdue,
 			serial_no=doc.serial_no, imei_1=doc.imei_1, label=doc.label, ownership=doc.ownership, byod=doc.ownership == BYOD,
 			byod_owner=doc.byod_owner_name)
-		out["sims"] = frappe.get_all(LINE, filters={"in_device": name, "location_kind": "In phone"},
-			fields=["name", "in_slot", "status", "network"], order_by="in_slot")
+		inside = frappe.get_all(LINE, filters={"in_device": name, "location_kind": "In phone"},
+			fields=["name", "in_slot", "status", "network", "sim_type", "holder", "holder_type", "team"],
+			order_by="in_slot, name")
+		people = _names([s.holder for s in inside])
+		for s in inside:
+			s["holder_name"] = people.get(s.holder, s.holder) if s.holder else (team_label(s.team) or _("Store"))
+		out["sims"] = [s for s in inside if s.in_slot != "eSIM"]
+		out["esims"] = [s for s in inside if s.in_slot == "eSIM"]
 		out["accounts"] = account_rows({"running_on": name})
 	else:
 		out.update(title=f"{doc.network or ''} {doc.purpose or ''}".strip(), network=doc.network, purpose=doc.purpose,
 			in_device=doc.in_device, in_slot=doc.in_slot, location_kind=doc.location_kind,
 			last_top_up=doc.last_top_up, blocked_reason=doc.blocked_reason)
-		out["sims"] = []
+		out["sims"], out["esims"] = [], []
+		out["sim_type"] = doc.sim_type or "Physical SIM"
 		out["summary"] = line_summary(name)
 		out["accounts"] = out["summary"]["accounts"]
 	out["holder_name"] = _names([doc.holder]).get(doc.holder, doc.holder) if doc.holder else ""
@@ -215,8 +231,9 @@ def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 			on i.parent = m.name and i.parenttype = 'Inventory Movement'
 		where m.docstatus = 1 and i.item_type = %s and i.item = %s
 		order by m.posting_datetime desc, m.creation desc limit 5""", (item_type, name), as_dict=True)
-	out["actions"] = [{"type": t, "approval": RULES[t].approval, "description": RULES[t].description or "",
-		"fields": dialog_fields(t, doc)} for t in actions.get(item_type, ()) if _rule_allows(RULES[t], item_type, doc)]
+	out["actions"] = [{"type": t, "label": action_label(t, doc), "approval": RULES[t].approval,
+		"description": RULES[t].description or "", "fields": dialog_fields(t, doc)}
+		for t in actions.get(item_type, ()) if _rule_allows(RULES[t], item_type, doc)]
 	return out
 
 

@@ -24,7 +24,7 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 9 UK numbers (duplicate-in-file error is part of 11), Mobile Network doctype, import duplicates, lost-line checklist by country, GBP rate warning
 - [x] 10 Inventory Asset.label
 - [ ] 11 Count-day import in the prepared format
-- [ ] 12 eSIM support
+- [x] 12 eSIM support
 - [ ] 13 Mercy's Overview: Missing right now, People table
 - [ ] 14 Kampala schedule times, required_apps on outreach main, DEPLOY/RUNBOOK
 - [ ] Full suite, migrate, build, report

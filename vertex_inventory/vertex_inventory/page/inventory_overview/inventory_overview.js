@@ -8,7 +8,7 @@ frappe.pages["inventory-overview"].on_page_load = function (wrapper) {
 	const ui = vertex_inventory.ui;
 	const esc = ui.esc;
 	const { $root } = ui.page(wrapper, __("Inventory Overview"));
-	const REPORTS = ["Who Holds What", "Line Register", "Kit Gaps", "Losses and Write-offs", "Cost of Ownership",
+	const REPORTS = ["Who Holds What", "Line Register", "eSIMs by Device", "Kit Gaps", "Losses and Write-offs", "Cost of Ownership",
 		"Warranty and Age", "Spend by Month and Category", "Spend by Team and Person", "Repair History",
 		"Airtime per Line", "Supplier Totals", "Weekly Accountability", "Item History"];
 

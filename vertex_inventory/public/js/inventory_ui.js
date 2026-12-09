@@ -83,7 +83,7 @@ frappe.provide("vertex_inventory.ui");
 	// one dialog per movement: the server says what to ask
 	ui.action_dialog = (card, action, done) =>
 		ui.dialog({
-			title: `${__(action.type)} · ${card.label || card.name}`,
+			title: `${action.label || __(action.type)} · ${card.label || card.name}`,
 			fields: [
 				...(action.description ? [{ fieldtype: "HTML", options: `<p class="vxi-muted">${ui.esc(__(action.description))}</p>` }] : []),
 				...(action.warning ? [{ fieldtype: "HTML", options: `<p class="text-warning">${ui.esc(action.warning)}</p>` }] : []),

@@ -21,6 +21,13 @@ def items_held_by(user: str) -> list[str]:
 	return assets + lines + bulk
 
 
+def esims_on_own_phones(user: str) -> list[str]:
+	"""Company lines installed on personal (BYOD) phones that `user` owns."""
+	phones = frappe.get_all(ASSET, filters={"ownership": "Personal (BYOD)", "byod_owner_user": user}, pluck="name")
+	return [f"{l.name} ({l.in_device})" for l in frappe.get_all(LINE, filters={"in_device": ["in", phones or [""]],
+		"location_kind": "In phone", "status": ["not in", LINE_DEAD]}, fields=["name", "in_device"], order_by="name")]
+
+
 def block_disable_while_holding(doc, method=None):
 	if doc.is_new() or doc.enabled:
 		return
@@ -32,4 +39,10 @@ def block_disable_while_holding(doc, method=None):
 			_("{0} still holds: {1}. Return or transfer these before disabling the account.").format(
 				doc.name, ", ".join(held)),
 			title=_("Still holding inventory"),
+		)
+	if esims := esims_on_own_phones(doc.name):
+		frappe.throw(
+			_("Company eSIMs are still installed on {0}'s own phone: {1}. Remove them before disabling the account.")
+			.format(doc.full_name or doc.name, ", ".join(esims)),
+			title=_("Company eSIMs on a personal phone"),
 		)

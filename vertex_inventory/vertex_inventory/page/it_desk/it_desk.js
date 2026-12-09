@@ -34,9 +34,10 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 	const show = (card) => {
 		current = card;
 		$hits.empty();
-		const sims = card.sims.length
-			? ui.list(card.sims, (s) => `<li><span>${ui.link("Phone Line", s.name)} · ${esc(s.in_slot || "")}</span>${ui.pill(s.status)}</li>`)
-			: "";
+		const sim_row = (s) => `<li><span>${ui.link("Phone Line", s.name)} · ${esc(s.in_slot || "")}${s.network ? ` · ${esc(s.network)}` : ""}
+			<span class="vxi-muted">· ${esc(s.holder_name || "")}</span></span>${ui.pill(s.status)}</li>`;
+		const sims = card.sims.length ? ui.list(card.sims, sim_row) : "";
+		const esims = card.esims && card.esims.length ? ui.list(card.esims, sim_row) : "";
 		const accounts = ui.list(card.accounts, (a) => `<li><span><b>${esc(a.line)}</b> · ${esc(a.app)}${a.profile_name ? ` · ${esc(a.profile_name)}` : ""}
 			${a.running_on ? `<div class="vxi-muted vxi-small">${__("Running on")} ${esc(a.running_on_text || a.running_on)}</div>` : ""}
 			${a.activated_using ? `<div class="vxi-muted vxi-small">${__("Activated using")} ${esc(a.activated_using)}</div>` : ""}</span>${ui.pill(a.status)}</li>`, __("No accounts."));
@@ -64,10 +65,11 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 					${extra}
 				</dl>
 				<div class="vxi-actions">${card.actions.map((a, i) =>
-					`<button class="vxi-btn ${/lost|Retire/.test(a.type) ? "danger" : ""}" data-action="${i}">${esc(__(a.type))}</button>`).join("") ||
+					`<button class="vxi-btn ${/lost|Retire/.test(a.type) ? "danger" : ""}" data-action="${i}">${esc(a.label || __(a.type))}</button>`).join("") ||
 					`<span class="vxi-muted">${__("No actions in this state.")}</span>`}</div>
 			</div>
-			${card.item_type === "Inventory Asset" ? `<div class="vxi-card"><h3>${__("SIMs inside")}</h3>${sims || `<div class="vxi-empty">${__("None.")}</div>`}</div>` : ""}
+			${card.item_type === "Inventory Asset" ? `<div class="vxi-card"><h3>${__("SIMs inside")}</h3>${sims || `<div class="vxi-empty">${__("None.")}</div>`}
+				<h3 style="margin-top:14px">${__("eSIMs installed here ({0})", [(card.esims || []).length])}</h3>${esims || `<div class="vxi-empty">${__("None.")}</div>`}</div>` : ""}
 			<div class="vxi-card"><h3>${__("Accounts")}</h3>${accounts}</div>
 			<div class="vxi-card"><h3>${__("Last movements")}</h3>${history}</div>`);
 	};

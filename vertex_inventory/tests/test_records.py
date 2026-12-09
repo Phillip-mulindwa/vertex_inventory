@@ -181,3 +181,28 @@ class TestPartAFixes(InventoryTestCase):
 	def test_track_changes_on_every_doctype(self):
 		for name in frappe.get_all("DocType", filters={"module": "Vertex Inventory", "istable": 0}, pluck="name"):
 			self.assertTrue(frappe.get_meta(name).track_changes, name)
+
+
+class TestActivatedNumbers(InventoryTestCase):
+	def test_asset_lists_numbers_activated_on_it_and_where_the_sim_is(self):
+		from vertex_inventory.tests.utils import make_user, move
+		from vertex_inventory.vertex_inventory.doctype.inventory_asset.inventory_asset import activated_numbers
+
+		holder = make_user("inv.activated@example.com")
+		byod = make_asset(ownership="Personal (BYOD)", byod_owner_name="Jane Doe").name
+		other_phone = make_asset().name
+		in_phone, loose = make_line("0772900101").name, make_line("0772900102").name
+		move("Insert SIM", [{"item_type": "Phone Line", "item": in_phone, "device": other_phone, "slot": "Slot 2"}])
+		move("Issue line", [loose], to_holder_type="Person", to_user=holder)
+		for line, app in ((in_phone, "WhatsApp"), (loose, "Telegram")):
+			frappe.get_doc({"doctype": "Line Account", "line": line, "app": app, "status": "Running",
+				"activated_using_person": "Jane Doe", "activated_using_device": byod, "running_on": other_phone}).insert()
+		got = {r.line: r for r in activated_numbers(byod)}
+		self.assertEqual(set(got), {in_phone, loose})
+		self.assertEqual(got[in_phone].sim_now, f"In {other_phone}, Slot 2")
+		self.assertEqual(got[loose].sim_now, f"Loose, with {holder}")
+		self.assertEqual(got[in_phone].running_on, other_phone)
+		self.assertEqual(activated_numbers(other_phone), [])
+		doc = frappe.get_doc("Inventory Asset", byod)
+		doc.run_method("onload")
+		self.assertEqual(len(doc.get_onload().activated_numbers), 2)

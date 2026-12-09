@@ -29,6 +29,9 @@ class InventoryAsset(SettingsCurrency, Document):
 			frappe.throw(_("Choose an Asset category with a tag prefix before saving."), title=_("No tag prefix"))
 		self.name = make_autoname(f"VTX-{prefix}-.####", doc=self)
 
+	def onload(self):
+		self.set_onload("activated_numbers", activated_numbers(self.name))
+
 	def validate(self):
 		guard(self, CUSTODY_FIELDS, NEW_ASSET)
 		self.check_category()
@@ -75,3 +78,20 @@ class InventoryAsset(SettingsCurrency, Document):
 			)):
 				frappe.throw(_("IMEI {0} is already on {1}.").format(imei, dup[0]), frappe.UniqueValidationError,
 					title=_("Duplicate IMEI"))
+
+
+def activated_numbers(asset: str) -> list[dict]:
+	"""Line Accounts activated using this phone, with where each number's SIM is now (for the form)."""
+	accounts = frappe.get_all("Line Account", filters={"activated_using_device": asset},
+		fields=["name", "line", "app", "status", "running_on"], order_by="line, app")
+	lines = {l.name: l for l in frappe.get_all("Phone Line", filters={"name": ["in", [a.line for a in accounts] or [""]]},
+		fields=["name", "location_kind", "in_device", "in_slot", "holder_type", "holder", "team", "status"])}
+	for a in accounts:
+		line = lines.get(a.line) or frappe._dict()
+		if line.location_kind == "In phone" and line.in_device:
+			a.sim_now = _("In {0}, {1}").format(line.in_device, _(line.in_slot or ""))
+		else:
+			who = line.holder if line.holder_type == "Person" else (line.team if line.holder_type == "Team" else _("store"))
+			a.sim_now = _("Loose, with {0}").format(who or _("store"))
+		a.line_status = line.status
+	return accounts

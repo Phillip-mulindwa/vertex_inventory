@@ -43,6 +43,8 @@
   "opening_stock",
   "total_cost_ugx",
   "ugx_currency",
+  "activated_section",
+  "activated_numbers_html",
   "specs_section",
   "specs",
   "notes"
@@ -320,6 +322,18 @@
   },
   {
    "collapsible": 1,
+   "depends_on": "eval:!doc.__islocal",
+   "fieldname": "activated_section",
+   "fieldtype": "Section Break",
+   "label": "Numbers activated on this phone"
+  },
+  {
+   "fieldname": "activated_numbers_html",
+   "fieldtype": "HTML",
+   "label": "Numbers activated on this phone"
+  },
+  {
+   "collapsible": 1,
    "fieldname": "specs_section",
    "fieldtype": "Section Break",
    "label": "Specs"
@@ -338,7 +352,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 16:00:00.000000",
+ "modified": "2026-12-10 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Asset",

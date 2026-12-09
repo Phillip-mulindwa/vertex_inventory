@@ -109,11 +109,11 @@ MANAGER_USER = "inv.manager@example.com"
 
 def move(movement_type: str, items, submit: bool = True, **header):
 	"""Make (and by default submit) a movement; items are names or row dicts."""
-	from vertex_inventory.movement_rules import RULES
+	from vertex_inventory.movement_rules import RULES, item_types
 
 	rows = [dict(i) if isinstance(i, dict) else {"item": i} for i in items]
 	for row in rows:
-		row.setdefault("item_type", RULES[movement_type].item_type)
+		row.setdefault("item_type", item_types(RULES[movement_type])[0])
 	doc = frappe.get_doc({"doctype": "Inventory Movement", "movement_type": movement_type, "items": rows, **header})
 	doc.insert()
 	if submit:

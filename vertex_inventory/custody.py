@@ -10,9 +10,10 @@ of these fields is refused in validate(). A new record always starts in the stor
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, get_datetime, getdate
+from frappe.utils import cint, cstr, flt, get_datetime, getdate
 
 FLAG = "inventory_movement"
+RECEIVE_FLAG = "inventory_purchase_receive"  # an Equipment Purchase is creating, receiving or undoing items
 MESSAGE = "This can only be changed through an inventory movement."
 
 
@@ -35,6 +36,8 @@ def _norm(value, fieldtype: str):
 		return get_datetime(value)
 	if fieldtype == "Int":
 		return cint(value)
+	if fieldtype in ("Currency", "Float"):
+		return flt(value)
 	return cstr(value)
 
 
@@ -77,3 +80,20 @@ def guard_rows(doc, table: str, keys: tuple[str, ...]):
 	before = doc.get_doc_before_save() or frappe.get_doc(doc.doctype, doc.name)
 	if rows(doc) != rows(before):
 		frappe.throw(_(MESSAGE), MovementOnlyError, title=_("Read only: {0}").format(_(doc.meta.get_label(table))))
+
+
+def guard_purchase_fields(doc, fields: tuple[str, ...]):
+	"""Fields only an Equipment Purchase sets (its link, a line's price): cleared on hand entry,
+	never changed afterwards."""
+	if frappe.flags.get(RECEIVE_FLAG):
+		return
+	if doc.is_new():
+		for field in fields:
+			doc.set(field, None)
+		return
+	before = doc.get_doc_before_save() or frappe.get_doc(doc.doctype, doc.name)
+	for field in fields:
+		fieldtype = doc.meta.get_field(field).fieldtype
+		if _norm(doc.get(field), fieldtype) != _norm(before.get(field), fieldtype):
+			frappe.throw(_("{0} is set only by its purchase.").format(_(doc.meta.get_label(field))),
+				MovementOnlyError)

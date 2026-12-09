@@ -14,7 +14,7 @@ from frappe.utils import cint, now_datetime
 from vertex_inventory import approval
 from vertex_inventory import movement_engine as engine
 from vertex_inventory.movement_rules import (
-	APPROVAL_TYPES, ASSET, BULK, NOTIFY_TYPES, RULES, SELF_SERVICE_TYPES,
+	APPROVAL_TYPES, ASSET, BULK, NOTIFY_TYPES, RULES, SELF_SERVICE_TYPES, item_types,
 )
 from vertex_inventory.permissions import APPROVER, MANAGER
 
@@ -40,9 +40,10 @@ class InventoryMovement(Document):
 			if self.docstatus == 0:
 				row.before_state = row.after_state = None
 				row.auto_added = 0
-			if row.item_type != rule.item_type:
-				frappe.throw(_("Row {0}: {1} moves {2} items only.").format(row.idx, _(self.movement_type), _(rule.item_type)))
-			if rule.item_type == BULK:
+			if row.item_type not in item_types(rule):
+				frappe.throw(_("Row {0}: {1} moves {2} items only.").format(
+					row.idx, _(self.movement_type), _(" / ").join(_(t) for t in item_types(rule))))
+			if row.item_type == BULK:
 				if cint(row.qty) <= 0:
 					frappe.throw(_("Row {0}: the quantity must be more than 0.").format(row.idx))
 			else:
@@ -51,6 +52,10 @@ class InventoryMovement(Document):
 					frappe.throw(_("Row {0}: {1} is already in this movement.").format(row.idx, row.item))
 				seen.add(row.item)
 		approval.guard(self)
+		if not frappe.flags.get(engine.RECEIVE_FLAG):
+			self.purchase = None  # set only by the purchase that receives
+		if rule.purchase_only and not frappe.flags.get(engine.RECEIVE_FLAG):
+			frappe.throw(_("{0} is made only by an Equipment Purchase.").format(_(self.movement_type)))
 		self.guard_acknowledgement()
 		check_self_service(self)
 

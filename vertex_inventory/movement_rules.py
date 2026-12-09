@@ -30,7 +30,7 @@ LINE_DEAD = ("Lost", "Retired")
 
 @dataclass(frozen=True)
 class Rule:
-	item_type: str
+	item_type: str | tuple[str, ...]  # a tuple only for Receive, which takes all three
 	from_status: tuple[str, ...] | None = None  # allowed current statuses; None = any
 	not_from: tuple[str, ...] = ()  # refused current statuses
 	to_status: str | None = None  # new status; None = unchanged
@@ -46,6 +46,7 @@ class Rule:
 	stock_from: bool = False  # bulk: take qty from the row's from_location
 	stock_to: bool = False  # bulk: add qty at the row's to_location (else header to_location)
 	person: bool = False  # bulk: the header to_user is the person issued to / returning
+	purchase_only: bool = False  # made and undone only by an Equipment Purchase
 	description: str = ""
 	extra: dict = field(default_factory=dict)
 
@@ -95,6 +96,9 @@ RULES: dict[str, Rule] = {
 	"Return stock": Rule(BULK, stock_to=True, person=True, checks=("outstanding",)),
 	"Move stock": Rule(BULK, stock_from=True, stock_to=True, checks=("different_locations",)),
 	"Write off stock": Rule(BULK, stock_from=True, approval=True),
+	# purchases --------------------------------------------------------------------------------
+	"Receive": Rule((ASSET, LINE, BULK), location=REQUIRED, stock_to=True, purchase_only=True,
+		checks=("never_moved",), description="New items from a purchase into the store (created by the purchase)."),
 }
 
 MOVEMENT_TYPES = tuple(RULES)
@@ -115,3 +119,7 @@ STATE_FIELDS = {
 
 def rule(movement_type: str) -> Rule:
 	return RULES[movement_type]
+
+
+def item_types(rule: Rule) -> tuple[str, ...]:
+	return rule.item_type if isinstance(rule.item_type, tuple) else (rule.item_type,)

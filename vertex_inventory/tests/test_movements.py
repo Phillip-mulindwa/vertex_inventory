@@ -33,7 +33,7 @@ class MovementCase(InventoryTestCase):
 	def assertRefused(self, fn, *args, contains: str = "", **kw):
 		"""Refused, and (as a web request would) nothing of the attempt is kept."""
 		frappe.db.savepoint("refused")
-		with self.assertRaises((frappe.ValidationError, frappe.PermissionError)) as ctx:
+		with self.assertRaises((frappe.ValidationError, frappe.PermissionError, frappe.DuplicateEntryError)) as ctx:
 			fn(*args, **kw)
 		frappe.db.rollback(save_point="refused")
 		if contains:
@@ -145,7 +145,7 @@ class TestAssetTransitions(MovementCase):
 		s = state(ASSET, asset)
 		self.assertEqual(s["out_overnight"], 1)
 		self.assertTrue(s["out_since"])
-		self.assertRefused(move, "Take out", [asset], contains="already" if False else "out overnight since")
+		self.assertRefused(move, "Take out", [asset], contains="out overnight since")
 		move("Check in", [asset])
 		self.assertEqual((state(ASSET, asset)["out_overnight"], state(ASSET, asset)["out_since"]), (0, None))
 
@@ -266,6 +266,12 @@ class TestAssetTransitions(MovementCase):
 			to_holder_type="Person", to_user=HOLDER, contains="moves Inventory Asset items only")
 		self.assertRefused(move, "Issue", [asset, asset], to_holder_type="Person", to_user=HOLDER,
 			contains="already in this movement")
+
+
+class TestRulesTable(InventoryTestCase):
+	def test_doctype_lists_exactly_the_rules(self):
+		options = frappe.get_meta("Inventory Movement").get_field("movement_type").options.split("\n")
+		self.assertEqual([o for o in options if o], list(RULES))
 
 
 class TestLineTransitions(MovementCase):

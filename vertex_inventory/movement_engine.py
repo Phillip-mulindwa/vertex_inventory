@@ -17,7 +17,7 @@ from frappe import _
 from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime, today
 
 from vertex_inventory import approval
-from vertex_inventory.custody import FLAG
+from vertex_inventory.custody import FLAG, RECEIVE_FLAG
 from vertex_inventory.movement_rules import (
 	ASSET, BULK, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES, STATE_FIELDS, STORE, TO,
 	Rule,
@@ -160,6 +160,8 @@ def check_header(mov, rule: Rule):
 			fail(_("{0} goes to a Person or a Team: set To holder type.").format(_(mov.movement_type)))
 	if rule.location == REQUIRED and not mov.to_location:
 		fail(_("{0} needs the location it goes to.").format(_(mov.movement_type)))
+	if rule.purchase_only and not (mov.purchase and frappe.flags.get(RECEIVE_FLAG)):
+		fail(_("{0} is made only by an Equipment Purchase.").format(_(mov.movement_type)))
 	if rule.person and not mov.to_user:
 		fail(_("{0} needs the person (To user).").format(_(mov.movement_type)))
 	if rule.approval:
@@ -241,10 +243,20 @@ def _slot_free(ctx):
 		fail(_("{0}: {1} of {2} already holds {3}.").format(label(row), row.slot, row.device, taken))
 
 
+def _never_moved(ctx):
+	moved = frappe.db.sql("""
+		select m.name from `tabInventory Movement Item` i
+		join `tabInventory Movement` m on m.name = i.parent and i.parenttype = 'Inventory Movement'
+		where m.docstatus = 1 and i.item_type = %s and i.item = %s and m.name != %s limit 1""",
+		(ctx.row.item_type, ctx.row.item, ctx.mov.name))
+	if moved:
+		fail(_("{0} has already moved ({1}); only new items are received.").format(label(ctx.row), moved[0][0]))
+
+
 CHECKS = {
 	"condition_given": _condition_given, "not_out": _not_out, "is_out": _is_out, "new_holder": _new_holder,
 	"no_sims_inside": _no_sims_inside, "data_wiped": _data_wiped, "loose": _loose, "in_phone": _in_phone,
-	"slot_free": _slot_free,
+	"slot_free": _slot_free, "never_moved": _never_moved,
 }
 
 # --------------------------------------------------------------------------- named effects
@@ -316,7 +328,7 @@ def submit(mov):
 	holder_check = not is_staff()
 	returned: dict[str, int] = {}
 	for row in list(mov.items):
-		if rule.item_type == BULK:
+		if row.item_type == BULK:
 			submit_stock(mov, rule, row, returned)
 		else:
 			submit_record(mov, rule, row, mov.movement_type, holder_check)
@@ -346,7 +358,9 @@ def submit_record(mov, rule: Rule, row, movement_type: str, holder_check: bool):
 		ctx.changes.update(custody_to(mov))
 	elif rule.custody == STORE:
 		ctx.changes.update(holder_type="Store", holder=None, team=None)
-	if rule.location == OFFICE:
+	if row.item_type != ASSET:
+		pass  # only assets have a location
+	elif rule.location == OFFICE:
 		ctx.changes["location"] = mov.to_location or frappe.db.get_single_value(
 			"Inventory Settings", "default_office_location")
 	elif rule.location == REQUIRED:
@@ -404,6 +418,8 @@ def submit_stock(mov, rule: Rule, row, returned: dict):
 def cancel(mov):
 	if not has_any_role(frappe.session.user, MANAGER):
 		fail(_("Only an Inventory Manager can cancel a movement."), frappe.PermissionError)
+	if RULES[mov.movement_type].purchase_only and not frappe.flags.get(RECEIVE_FLAG):
+		fail(_("Cancel the purchase {0} instead; it undoes this {1}.").format(mov.purchase, _(mov.movement_type)))
 	lock_items(mov)
 	for row in reversed(mov.items):
 		if not row.after_state:

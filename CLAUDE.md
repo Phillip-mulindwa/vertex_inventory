@@ -1,0 +1,48 @@
+# vertex_inventory
+
+Inventory for Vertex International Recruitment: assets, phone lines, line accounts, bulk items, kits.
+
+## Stack
+- Frappe v15, test site `vertex.localhost`. App lives in `apps/vertex_inventory`, branch `develop`.
+- Depends on `vertex_outreach` (`required_apps`). ERPNext is on the bench but NOT installed on this
+  site; it may be later, so keep the `Inventory*` names. Never create DocTypes named Asset, Location or Supplier.
+- If migrate says redis is down, start the bench's own Redis: `redis-server config/redis_cache.conf`
+  and `redis-server config/redis_queue.conf` (from `~/frappe-bench`).
+
+## Hard rules
+- Never modify any other app (vertex_outreach, frappe, erpnext, hrms...). Reading them is fine.
+- No Playwright, browsers or new system packages.
+- Commits: small, plain English ("Add phone line records"). No `feat:`-style prefixes, no
+  Co-Authored-By or Claude attribution. Never push; the user pushes.
+- If a brief is unclear or conflicts with the code, stop and ask before guessing.
+- Never hardcode team names ("Team 1", "Gilbert"); live names differ from the test site.
+- Starting data (roles, locations, categories, kits, UGX) is created in `install.py` only when
+  missing. No fixtures, so live edits survive migrate.
+
+## DocTypes (module "Vertex Inventory")
+Inventory Settings (single), Inventory Category (tree; Asset/Bulk, tag_prefix), Inventory Location,
+Inventory Supplier, Inventory Asset (VTX-{tag_prefix}-#### / BYOD-####, named in the controller so
+numbers are never reused), Phone Line (named by number, +256...), Line Account, Bulk Item (stock rows),
+Kit Template. Child tables: Inventory Category Spec Field, Inventory Asset Spec, Bulk Item Stock,
+Kit Template Line.
+
+## Custody protection (`custody.py`)
+- Status/custody fields on Inventory Asset and Phone Line, and Bulk Item stock rows, change ONLY
+  while `frappe.flags.inventory_movement` is True. Otherwise validate() throws
+  "This can only be changed through an inventory movement." This covers form, REST and set_value.
+- New asset: In store / Store / no holder. New line: Off / Store / no holder / Loose. Always.
+- Set the flag only around the movement's own saves, in try/finally.
+
+## Teams and permissions (`permissions.py`)
+- A user's team = `vertex_outreach.vertex_outreach.doctype.team.team.team_of_user(user)`. Call it
+  read-only; never copy or change it, never modify the Team DocType.
+- Manager/Approver/Clerk see all records; Inventory Team Lead sees their team's; everyone sees
+  what they hold. Only Inventory Manager exports. Prices (permlevel 1): Manager edits, Approver reads.
+
+## Tests (frappe test framework, `vertex_inventory/tests/`)
+- Whole app: `bench --site vertex.localhost run-tests --app vertex_inventory`
+- One module: `bench --site vertex.localhost run-tests --module vertex_inventory.tests.test_protection`
+- Run `bench --site vertex.localhost migrate` first after DocType changes.
+
+## Reporting
+Report back in under 15 lines.

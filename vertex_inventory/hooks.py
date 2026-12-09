@@ -122,12 +122,14 @@ permission_query_conditions = {
 	"Inventory Asset": "vertex_inventory.permissions.asset_conditions",
 	"Phone Line": "vertex_inventory.permissions.line_conditions",
 	"Inventory Movement": "vertex_inventory.permissions.movement_conditions",
+	"Weekly Check": "vertex_inventory.permissions.weekly_check_conditions",
 }
 #
 has_permission = {
 	"Inventory Asset": "vertex_inventory.permissions.asset_permission",
 	"Phone Line": "vertex_inventory.permissions.line_permission",
 	"Inventory Movement": "vertex_inventory.permissions.movement_permission",
+	"Weekly Check": "vertex_inventory.permissions.weekly_check_permission",
 }
 
 # DocType Class
@@ -159,6 +161,13 @@ doc_events = {
 
 # Scheduled Tasks
 # ---------------
+
+# every job decides itself whether it is due (Kampala time) and never double-notifies
+scheduler_events = {
+	"cron": {
+		"*/15 * * * *": ["vertex_inventory.schedulers.run"],
+	},
+}
 
 # scheduler_events = {
 # 	"all": [

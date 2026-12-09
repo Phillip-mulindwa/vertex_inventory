@@ -33,6 +33,8 @@ SETTINGS_DEFAULTS = {
 	"take_out_return_by": "10:00:00",
 	"inactive_line_warning_days": 60,
 	"default_office_location": "Kampala office",
+	"expense_approval_threshold": 0,
+	"receipt_required_above": 0,
 }
 
 

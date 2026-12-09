@@ -7,3 +7,4 @@
 vertex_inventory.patches.v0_1.initial_setup
 vertex_inventory.patches.v0_1.office_location
 vertex_inventory.patches.v0_1.data_wipe_categories
+vertex_inventory.patches.v0_1.finance_settings

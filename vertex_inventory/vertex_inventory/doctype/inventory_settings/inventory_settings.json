@@ -6,6 +6,8 @@
  "field_order": [
   "default_currency",
   "purchase_approval_threshold",
+  "expense_approval_threshold",
+  "receipt_required_above",
   "column_break_1",
   "default_office_location",
   "take_out_return_by",
@@ -22,10 +24,26 @@
   },
   {
    "default": "0",
-   "description": "Purchases above this amount need an Inventory Approver. 0 = every purchase.",
+   "description": "Purchases at or above this amount (UGX) need an Inventory Approver. 0 = every purchase.",
    "fieldname": "purchase_approval_threshold",
    "fieldtype": "Currency",
    "label": "Purchase approval threshold",
+   "options": "default_currency"
+  },
+  {
+   "default": "0",
+   "description": "Expenses and airtime batches at or above this amount (UGX) need an Inventory Approver. 0 = every one.",
+   "fieldname": "expense_approval_threshold",
+   "fieldtype": "Currency",
+   "label": "Expense approval threshold",
+   "options": "default_currency"
+  },
+  {
+   "default": "0",
+   "description": "Purchases and expenses above this amount (UGX) need a receipt attached.",
+   "fieldname": "receipt_required_above",
+   "fieldtype": "Currency",
+   "label": "Receipt required above",
    "options": "default_currency"
   },
   {
@@ -57,7 +75,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 13:00:00.000000",
+ "modified": "2026-12-09 15:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

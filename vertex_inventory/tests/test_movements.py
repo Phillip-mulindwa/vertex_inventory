@@ -7,7 +7,6 @@ import json
 
 import frappe
 
-from vertex_inventory.movement_engine import MovementError
 from vertex_inventory.movement_rules import ASSET, LINE, RULES, STATE_FIELDS
 from vertex_inventory.tests.utils import (
 	InventoryTestCase, approve_as, bulk_item, category, force, laptops, location, make_asset, make_line,

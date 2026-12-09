@@ -4,14 +4,14 @@
 """Purchases, expenses, airtime batches, repair jobs, exchange rates and who sees money."""
 
 import frappe
-from frappe.utils import add_days, flt, today
+from frappe.utils import add_days, today
 
 from vertex_inventory import approval
 from vertex_inventory.money import month_start
 from vertex_inventory.movement_rules import ASSET, LINE
 from vertex_inventory.tests.test_movements import HOLDER, MovementCase
 from vertex_inventory.tests.utils import (
-	APPROVER_USER, CLERK_USER, MANAGER_USER, approve_as, bulk_item, category, force, imei, laptops, location,
+	APPROVER_USER, CLERK_USER, MANAGER_USER, approve_as, bulk_item, category, force, imei,
 	make_asset, make_line, make_user, move, phones, state, stock,
 )
 from vertex_inventory.vertex_inventory.doctype.repair_job import repair_job as jobs

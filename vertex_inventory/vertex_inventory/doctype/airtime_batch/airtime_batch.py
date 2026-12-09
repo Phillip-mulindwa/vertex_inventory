@@ -6,7 +6,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import flt, getdate
+from frappe.utils import flt
 
 from vertex_inventory import approval, money
 from vertex_inventory.movement_rules import LINE, LINE_DEAD

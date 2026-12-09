@@ -10,8 +10,8 @@ from vertex_inventory.movement_engine import MovementError
 from vertex_inventory.movement_rules import ASSET, LINE
 from vertex_inventory.tests.test_movements import HOLDER, OTHER, MovementCase
 from vertex_inventory.tests.utils import (
-	APPROVER_USER, CLERK_USER, MANAGER_USER, InventoryTestCase, approve_as, bulk_item, category, force,
-	laptops, location, make_asset, make_line, make_team, make_user, move, phones, state,
+	APPROVER_USER, CLERK_USER, MANAGER_USER, InventoryTestCase, approve_as, bulk_item, category,
+	laptops, make_asset, make_line, make_team, make_user, move, phones, state,
 )
 from vertex_inventory.vertex_inventory.doctype.inventory_movement import inventory_movement as api
 

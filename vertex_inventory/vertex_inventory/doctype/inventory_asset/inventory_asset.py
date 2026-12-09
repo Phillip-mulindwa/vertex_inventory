@@ -12,7 +12,8 @@ from vertex_inventory.validators import check_imei, clean
 from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import SettingsCurrency, default_currency
 
 BYOD = "Personal (BYOD)"
-CUSTODY_FIELDS = ("status", "holder_type", "holder", "team", "location", "out_overnight", "out_since")
+CUSTODY_FIELDS = ("status", "holder_type", "holder", "team", "location", "out_overnight", "out_since",
+	"out_overdue")
 NEW_ASSET = {"status": "In store", "holder_type": "Store", "holder": None}
 
 

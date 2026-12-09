@@ -17,7 +17,7 @@ from frappe import _
 from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime, today
 
 from vertex_inventory import approval
-from vertex_inventory.custody import FLAG, RECEIVE_FLAG
+from vertex_inventory.custody import FLAG, RECEIVE_FLAG, SYSTEM_FLAG
 from vertex_inventory.movement_rules import (
 	ASSET, BULK, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES, STATE_FIELDS, STORE, TO,
 	Rule,
@@ -162,6 +162,8 @@ def check_header(mov, rule: Rule):
 		fail(_("{0} needs the location it goes to.").format(_(mov.movement_type)))
 	if rule.purchase_only and not (mov.purchase and frappe.flags.get(RECEIVE_FLAG)):
 		fail(_("{0} is made only by an Equipment Purchase.").format(_(mov.movement_type)))
+	if rule.system_only and not frappe.flags.get(SYSTEM_FLAG):
+		fail(_("{0} is made only by the system.").format(_(mov.movement_type)))
 	if rule.person and not mov.to_user:
 		fail(_("{0} needs the person (To user).").format(_(mov.movement_type)))
 	if rule.approval:
@@ -273,11 +275,11 @@ def _return_status(ctx):
 
 
 def _clear_out(ctx):
-	ctx.changes.update(out_overnight=0, out_since=None)
+	ctx.changes.update(out_overnight=0, out_since=None, out_overdue=0)
 
 
 def _take_out(ctx):
-	ctx.changes.update(out_overnight=1, out_since=now_datetime())
+	ctx.changes.update(out_overnight=1, out_since=now_datetime(), out_overdue=0)
 
 
 def _insert_sim(ctx):
@@ -312,10 +314,21 @@ def _lose_sims(ctx):
 	ctx.after.append(lose)
 
 
+def _status_before_at_risk(ctx):
+	"""The status the line had before its latest Mark at risk."""
+	row = frappe.db.sql("""
+		select i.before_state from `tabInventory Movement Item` i
+		join `tabInventory Movement` m on m.name = i.parent and i.parenttype = 'Inventory Movement'
+		where m.docstatus = 1 and m.movement_type = 'Mark at risk' and i.item_type = %s and i.item = %s
+		order by m.posting_datetime desc, m.creation desc limit 1""", (LINE, ctx.row.item))
+	ctx.changes["status"] = (json.loads(row[0][0]).get("status") if row and row[0][0] else None) or "Active"
+
+
 EFFECTS = {
 	"condition": _condition, "return_status": _return_status, "clear_out": _clear_out, "take_out": _take_out,
 	"check_in": _clear_out, "insert_sim": _insert_sim, "remove_sim": _remove_sim,
 	"checked_working": _checked_working, "unblock": _unblock, "block": _block, "lose_sims": _lose_sims,
+	"status_before_at_risk": _status_before_at_risk,
 }
 
 # ---------------------------------------------------------------------------------- submit

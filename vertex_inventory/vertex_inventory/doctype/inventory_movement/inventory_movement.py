@@ -54,6 +54,13 @@ class InventoryMovement(Document):
 		approval.guard(self)
 		if not frappe.flags.get(engine.RECEIVE_FLAG):
 			self.purchase = None  # set only by the purchase that receives
+		if not frappe.flags.get(engine.SYSTEM_FLAG):
+			# set only by the check / count that raises it, and kept from then on
+			before = None if self.is_new() else self.get_doc_before_save()
+			self.source_doctype = before.source_doctype if before else None
+			self.source_name = before.source_name if before else None
+		if rule.system_only and not frappe.flags.get(engine.SYSTEM_FLAG):
+			frappe.throw(_("{0} is made only by the system.").format(_(self.movement_type)))
 		if rule.purchase_only and not frappe.flags.get(engine.RECEIVE_FLAG):
 			frappe.throw(_("{0} is made only by an Equipment Purchase.").format(_(self.movement_type)))
 		self.guard_acknowledgement()

@@ -47,6 +47,7 @@ class Rule:
 	stock_to: bool = False  # bulk: add qty at the row's to_location (else header to_location)
 	person: bool = False  # bulk: the header to_user is the person issued to / returning
 	purchase_only: bool = False  # made and undone only by an Equipment Purchase
+	system_only: bool = False  # made only by the system (scheduler, airtime), never by hand
 	description: str = ""
 	extra: dict = field(default_factory=dict)
 
@@ -96,6 +97,11 @@ RULES: dict[str, Rule] = {
 	"Return stock": Rule(BULK, stock_to=True, person=True, checks=("outstanding",)),
 	"Move stock": Rule(BULK, stock_from=True, stock_to=True, checks=("different_locations",)),
 	"Write off stock": Rule(BULK, stock_from=True, approval=True),
+	# system (scheduler / airtime) --------------------------------------------------------------
+	"Mark at risk": Rule(LINE, from_status=("Active", "Off"), to_status="At risk", system_only=True,
+		description="No top-up or working check within the inactivity window."),
+	"Clear at risk": Rule(LINE, from_status=("At risk",), system_only=True, effects=("status_before_at_risk",),
+		description="Topped up: back to the status it had before Mark at risk."),
 	# purchases --------------------------------------------------------------------------------
 	"Receive": Rule((ASSET, LINE, BULK), location=REQUIRED, stock_to=True, purchase_only=True,
 		checks=("never_moved",), description="New items from a purchase into the store (created by the purchase)."),

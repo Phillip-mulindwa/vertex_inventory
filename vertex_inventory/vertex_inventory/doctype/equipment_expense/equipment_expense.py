@@ -61,6 +61,10 @@ class EquipmentExpense(SettingsCurrency, Document):
 	def on_submit(self):
 		if self.expense_type == "Airtime":
 			set_last_top_up(self.line)
+			if frappe.db.get_value(LINE, self.line, "status") == "At risk":
+				from vertex_inventory.weekly import system_movement
+
+				system_movement("Clear at risk", LINE, self.line, _("Topped up by {0}.").format(self.name))
 		costs.refresh(asset=self.asset, line=self.line)
 		if self.repair_job:
 			frappe.db.set_value("Repair Job", self.repair_job, "status", "Closed")

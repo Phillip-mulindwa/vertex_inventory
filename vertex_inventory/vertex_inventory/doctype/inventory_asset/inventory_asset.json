@@ -22,6 +22,7 @@
   "location",
   "out_overnight",
   "out_since",
+  "out_overdue",
   "identifiers_section",
   "serial_no",
   "imei_1",
@@ -182,6 +183,15 @@
    "read_only": 1
   },
   {
+   "description": "Taken out and not checked in by the return time the next day.",
+   "fieldname": "out_overdue",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Out overdue",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "identifiers_section",
    "fieldtype": "Section Break",
    "label": "Identifiers"
@@ -328,7 +338,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-09 15:00:00.000000",
+ "modified": "2026-12-09 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Asset",

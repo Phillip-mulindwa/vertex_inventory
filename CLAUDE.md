@@ -1,7 +1,6 @@
 # vertex_inventory
 
 Inventory for Vertex International Recruitment: assets, phone lines, line accounts, bulk items, kits.
-
 ## Stack
 - Frappe v15, test site `vertex.localhost`. App lives in `apps/vertex_inventory`, branch `develop`.
 - Depends on `vertex_outreach` (`required_apps`). ERPNext is on the bench but NOT installed on this
@@ -22,8 +21,8 @@ Inventory for Vertex International Recruitment: assets, phone lines, line accoun
 Inventory Settings (single), Inventory Category (tree; Asset/Bulk, tag_prefix), Inventory Location,
 Inventory Supplier, Inventory Asset (VTX-{tag_prefix}-#### / BYOD-####, named in the controller so
 numbers are never reused), Phone Line (named by number, +256...), Line Account, Bulk Item (stock rows),
-Kit Template. Child tables: Inventory Category Spec Field, Inventory Asset Spec, Bulk Item Stock,
-Kit Template Line.
+Kit Template, Inventory Movement, Inventory Exchange Rate, Equipment Purchase, Equipment Expense,
+Airtime Batch, Repair Job (plus their child tables).
 
 ## Custody protection (`custody.py`)
 - Status/custody fields on Inventory Asset and Phone Line, and Bulk Item stock rows, change ONLY
@@ -38,6 +37,14 @@ Kit Template Line.
   and undoes it on cancel only if the item still matches after_state. Add a type there, nowhere else.
 - Retire / Retire line / Write off stock need `approve()` by an Approver (not the creator unless Manager).
 
+## Finance (reporting currency UGX)
+- `money.py`: currency + exchange_rate (that month's Inventory Exchange Rate, required unless UGX);
+  the UGX amount follows the draft and is frozen at submit. Receipts required above the settings limit.
+- `approval.py` is the ONE approval helper (movements, purchases, expenses, airtime batches); docs
+  define needs_approval / approval_key / approval_label. Never copy it.
+- A purchase creates the assets/lines and one "Receive" movement; cancel only while items are untouched.
+- `costs.py`: total_cost_ugx = purchase price + submitted expenses. Clerks see only their own money records.
+
 ## Teams and permissions (`permissions.py`)
 - A user's team = `vertex_outreach.vertex_outreach.doctype.team.team.team_of_user(user)`. Call it
   read-only; never copy or change it, never modify the Team DocType.
@@ -45,9 +52,8 @@ Kit Template Line.
   what they hold. Only Inventory Manager exports. Prices (permlevel 1): Manager edits, Approver reads.
 
 ## Tests (frappe test framework, `vertex_inventory/tests/`)
-- Whole app: `bench --site vertex.localhost run-tests --app vertex_inventory`
+- Migrate first after DocType changes. Whole app: `bench --site vertex.localhost run-tests --app vertex_inventory`
 - One module: `bench --site vertex.localhost run-tests --module vertex_inventory.tests.test_protection`
-- Run `bench --site vertex.localhost migrate` first after DocType changes.
 
 ## Reporting
 Report back in under 15 lines.

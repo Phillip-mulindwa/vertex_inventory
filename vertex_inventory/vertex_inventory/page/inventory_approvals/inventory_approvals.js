@@ -5,11 +5,9 @@
 
 frappe.pages["inventory-approvals"].on_page_load = function (wrapper) {
 	const ui = vertex_inventory.ui;
-	const esc = ui.esc;
 	const { $root } = ui.page(wrapper, __("Approvals"));
 	const load = () => ui.call("approvals").then((rows) => {
-		$root.html(`<div class="vxi-card">${ui.list(rows, (a, i) => `<li><span>${ui.link(a.doctype, a.name, a.label)}
-			<span class="vxi-muted">${esc(a.owner)} · ${esc(ui.when(a.created))}</span></span>
+		$root.html(`<div class="vxi-card">${ui.list(rows, (a, i) => `<li>${ui.approval_html(a)}
 			${a.can_approve ? `<button class="vxi-btn primary" data-approve="${i}">${__("Approve")}</button>`
 				: `<span class="vxi-muted">${__("You created this: another approver approves it.")}</span>`}</li>`,
 			__("Nothing is waiting for approval."))}</div>`);

@@ -36,7 +36,7 @@ frappe.pages["inventory-overview"].on_page_load = function (wrapper) {
 						${d.by_category.map((c) => `<tr><td>${esc(c.category)}</td><td>${c.total}</td><td>${c.in_store}</td><td>${c.issued}</td></tr>`).join("")}
 					</table></div></div>
 					<div class="vxi-card"><h3>${__("Waiting for approval")}</h3>
-						${ui.list(d.approvals, (a, i) => `<li><span>${ui.link(a.doctype, a.name, a.label)} <span class="vxi-muted">${esc(a.owner)}</span></span>
+						${ui.list(d.approvals, (a, i) => `<li>${ui.approval_html(a)}
 							${a.can_approve ? `<button class="vxi-btn primary" data-approve="${i}">${__("Approve")}</button>` : `<span class="vxi-muted">${__("Another approver")}</span>`}</li>`,
 							__("Nothing waiting."))}</div>
 				</div>

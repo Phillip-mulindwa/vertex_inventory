@@ -17,7 +17,7 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 2 BYOD never company stock; only eSIM moves on BYOD
 - [x] 3 Report lost: alert + one IT checklist ToDo
 - [x] 4 Return of a phone with SIMs: keep with phone or remove; server refuses a person's line left in a store phone
-- [ ] 5 Approvals / IT Desk details, "Approved, ready to submit", Last movements timestamps
+- [x] 5 Approvals / IT Desk details, "Approved, ready to submit", Last movements timestamps
 - [ ] 6 Line Register "Registered under"; IT Desk accounts show the number
 - [ ] 7 Small fixes (agreement warning once, item plurals, check-in reason, dry-run errors, category, names, loading)
 - [ ] 8 Line card / form header: registered under, sim type, where, activated using; number search answers all

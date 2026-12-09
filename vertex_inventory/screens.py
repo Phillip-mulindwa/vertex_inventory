@@ -240,15 +240,38 @@ def kits():
 
 
 @frappe.whitelist()
-def submit_draft(movement: str):
-	"""Submit a draft movement made on the IT Desk (e.g. a kit issue)."""
+def submit_draft(movement: str | None = None, doctype: str = "Inventory Movement", name: str | None = None):
+	"""Submit a draft made on the IT Desk (a kit issue) or an approved draft ("Approved, ready to submit")."""
 	_staff()
-	doc = frappe.get_doc("Inventory Movement", movement)
+	if doctype not in approval.APPROVABLE:
+		frappe.throw(_("{0} cannot be submitted here.").format(doctype))
+	doc = frappe.get_doc(doctype, name or movement)
 	doc.check_permission("submit")
 	if doc.docstatus != 0:
-		frappe.throw(_("{0} is not a draft.").format(movement))
+		frappe.throw(_("{0} is not a draft.").format(doc.name))
 	doc.submit()
 	return {"movement": doc.name, "docstatus": doc.docstatus}
+
+
+def approval_details(doc) -> dict:
+	"""What an approver needs to see: the items (tag, label, make/model, holder), the reason, who asked and when."""
+	items = []
+	if doc.doctype == "Inventory Movement":
+		for r in doc.items:
+			if r.item_type == ASSET:
+				a = frappe.db.get_value(ASSET, r.item, ["label", "make", "model", "holder", "category"], as_dict=True) or {}
+				items.append({"tag": r.item, "label": a.get("label") or "", "what": " ".join(
+					x for x in (a.get("make"), a.get("model")) if x) or a.get("category") or "",
+					"holder": _names([a.get("holder")]).get(a.get("holder"), a.get("holder") or "")})
+			elif r.item_type == LINE:
+				l = frappe.db.get_value(LINE, r.item, ["network", "holder"], as_dict=True) or {}
+				items.append({"tag": r.item, "label": "", "what": l.get("network") or "",
+					"holder": _names([l.get("holder")]).get(l.get("holder"), l.get("holder") or "")})
+			else:
+				items.append({"tag": r.item, "label": "", "what": _("{0} × {1}").format(r.qty, r.item), "holder": ""})
+	reason = doc.get("reason") or doc.get("description") or doc.get("notes") or doc.get("remarks") or ""
+	return {"items": items, "reason": frappe.utils.strip_html(reason or ""),
+		"owner_name": frappe.utils.get_fullname(doc.owner), "created": doc.creation}
 
 
 def waiting_approvals(user: str | None = None) -> list[dict]:
@@ -266,8 +289,23 @@ def waiting_approvals(user: str | None = None) -> list[dict]:
 			if not doc.needs_approval():
 				continue
 			out.append({"doctype": doctype, "name": name, "label": doc.approval_label(), "owner": doc.owner,
-				"created": doc.creation, "own": doc.owner == user,
+				"created": doc.creation, "own": doc.owner == user, **approval_details(doc),
 				"can_approve": approval.can_approve(user) and (doc.owner != user or has_any_role(user, MANAGER))})
+	return out
+
+
+def approved_drafts(user: str | None = None) -> list[dict]:
+	"""Approved drafts nobody has submitted yet: the IT Desk's "Approved, ready to submit"."""
+	out = []
+	for doctype in approval.APPROVABLE:
+		for name in frappe.get_all(doctype, filters={"docstatus": 0, "approved_by": ["is", "set"]}, pluck="name",
+				order_by="approved_at", limit=50):
+			doc = frappe.get_doc(doctype, name)
+			if not doc.has_permission("submit"):
+				continue
+			out.append({"doctype": doctype, "name": name, "label": doc.approval_label(),
+				"approved_by": frappe.utils.get_fullname(doc.approved_by), "approved_at": doc.approved_at,
+				**approval_details(doc)})
 	return out
 
 
@@ -291,11 +329,17 @@ def desk_panels():
 			as_dict=True) for j in overdue_jobs()[:20]],
 		"needs_check": frappe.get_all(ASSET, filters={"status": "Needs check"}, fields=["name", "category"], limit=20),
 		"approvals": waiting_approvals()[:20],
+		"approved": approved_drafts()[:20],
 		"open_counts": frappe.get_all("Stock Count", filters={"docstatus": 0}, fields=["name", "count_type", "team"],
 			limit=20),
 		"it_todos": frappe.get_all("ToDo", filters={"role": weekly.CLERK_ROLE, "status": "Open"},
 			fields=["name", "description", "reference_type", "reference_name"], order_by="creation desc", limit=20),
 	}
+	people = _names([m.to_user for m in todos["unacknowledged"]] + [a.holder for a in todos["overdue_takeouts"]])
+	for m in todos["unacknowledged"]:
+		m["to_user_name"] = people.get(m.to_user, m.to_user)
+	for a in todos["overdue_takeouts"]:
+		a["holder_name"] = people.get(a.holder, a.holder or "")
 	return {"free": free, "bulk": bulk, "todos": todos}
 
 

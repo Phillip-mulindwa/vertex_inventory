@@ -29,6 +29,7 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 	const $side = $root.find(".vxi-side");
 	const $hits = $root.find(".vxi-hits");
 	let current = null;
+	let panels = null;
 
 	const show = (card) => {
 		current = card;
@@ -105,6 +106,7 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 
 	function load_panels() {
 		ui.call("desk_panels").then((p) => {
+			panels = p;
 			const t = p.todos;
 			const section = (title, rows, render) => `<h3 style="margin-top:14px">${esc(title)} <span class="vxi-muted">${rows.length}</span></h3>
 				${ui.list(rows, render, __("None."))}`;
@@ -115,16 +117,29 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 						<b class="${r.reorder_level && r.qty < r.reorder_level ? "text-danger" : ""}">${r.qty} ${esc(r.unit || "")}</b></li>`) : ""}
 				</div>
 				<div class="vxi-card"><h3>${__("To do")}</h3>
-					${section(__("Handovers not acknowledged"), t.unacknowledged, (m) => `<li>${ui.link("Inventory Movement", m.name)} <span class="vxi-muted">${esc(m.to_user)}</span></li>`)}
-					${section(__("Overdue take-outs"), t.overdue_takeouts, (a) => `<li><a href="#" data-open="${esc(a.name)}">${esc(a.name)}</a> <span class="vxi-muted">${esc(a.holder || "")}</span></li>`)}
+					${section(__("Handovers not acknowledged"), t.unacknowledged, (m) => `<li>${ui.link("Inventory Movement", m.name)} <span class="vxi-muted">${esc(m.to_user_name || m.to_user)} · ${esc(ui.when(m.posting_datetime))}</span></li>`)}
+					${section(__("Overdue take-outs"), t.overdue_takeouts, (a) => `<li><a href="#" data-open="${esc(a.name)}">${esc(a.name)}</a> <span class="vxi-muted">${esc(a.holder_name || "")}</span></li>`)}
 					${section(__("Overdue repairs"), t.overdue_repairs, (j) => `<li>${ui.link("Repair Job", j.name)} <span class="vxi-muted">${esc(j.asset)} · ${esc(j.expected_return)}</span></li>`)}
 					${section(__("Needs check"), t.needs_check, (a) => `<li><a href="#" data-open="${esc(a.name)}">${esc(a.name)}</a> <span class="vxi-muted">${esc(a.category)}</span></li>`)}
-					${section(__("Waiting for approval"), t.approvals, (d) => `<li>${ui.link(d.doctype, d.name, d.label)}</li>`)}
+					${section(__("Approved, ready to submit"), t.approved, (d, i) => `<li>${ui.approval_html(d)}
+						<button class="vxi-btn primary" data-submit="${i}">${__("Submit")}</button></li>`)}
+					${section(__("Waiting for approval"), t.approvals, (d) => `<li>${ui.approval_html(d)}</li>`)}
 					${section(__("Open counts"), t.open_counts, (c) => `<li>${ui.link("Stock Count", c.name)} <span class="vxi-muted">${esc(__(c.count_type))} ${esc(c.team || "")}</span></li>`)}
 					${section(__("IT to-dos"), t.it_todos, (d) => `<li>${ui.link("ToDo", d.name, frappe.utils.html2text(d.description || "").slice(0, 90))}</li>`)}
 				</div>`);
 		});
 	}
+	$side.on("click", "[data-submit]", function () {
+		const d = panels.todos.approved[$(this).data("submit")];
+		const btn = this;
+		frappe.confirm(__("Submit {0} now?", [esc(`${d.label} · ${d.name}`)]), () => {
+			btn.disabled = true;
+			ui.call("submit_draft", { doctype: d.doctype, name: d.name }).then(() => {
+				ui.toast(__("{0} submitted.", [d.name]));
+				refresh();
+			}, () => (btn.disabled = false));
+		});
+	});
 	$side.on("click", "[data-open]", function (e) {
 		e.preventDefault();
 		find($(this).data("open"));

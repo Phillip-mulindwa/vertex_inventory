@@ -53,7 +53,19 @@ frappe.provide("vertex_inventory.ui");
 		"In repair": "orange", "At risk": "orange", Blocked: "red", Pending: "orange", "Has issues": "orange",
 		Missed: "red", "Lost or stolen": "red", Lost: "red", Retired: "", Off: "", "Submitted late": "orange" };
 	ui.pill = (status) => `<span class="vxi-pill ${COLOURS[status] || ""}">${ui.esc(__(status))}</span>`;
-	ui.when = (dt) => (dt ? frappe.datetime.comment_when(dt) : "");
+	// plain text (comment_when returns HTML, which showed up raw once escaped): "10-12-2026 14:05 · 2 hours ago"
+	ui.when = (dt) => (dt ? `${frappe.datetime.str_to_user(dt)} · ${frappe.datetime.prettyDate(dt)}` : "");
+	// one approval (or approved draft): items with tag, label, make/model and holder, the reason, who and when
+	ui.approval_html = (a) => {
+		const items = (a.items || []).map((it) => `<div>${ui.esc(it.tag)}${it.label ? ` <b>${ui.esc(it.label)}</b>` : ""}
+			${it.what ? ` · ${ui.esc(it.what)}` : ""}${it.holder ? ` · <span class="vxi-muted">${__("held by {0}", [ui.esc(it.holder)])}</span>` : ""}</div>`).join("");
+		return `<div style="flex:1;min-width:0">
+			<div>${ui.link(a.doctype, a.name, `${a.label} · ${a.name}`)}</div>
+			${items ? `<div class="vxi-small">${items}</div>` : ""}
+			${a.reason ? `<div class="vxi-small">${__("Reason")}: ${ui.esc(a.reason)}</div>` : ""}
+			<div class="vxi-muted vxi-small">${__("Created by {0}", [ui.esc(a.owner_name || a.owner)])} · ${ui.esc(ui.when(a.created))}
+				${a.approved_by ? ` · ${__("approved by {0}", [ui.esc(a.approved_by)])} ${ui.esc(ui.when(a.approved_at))}` : ""}</div></div>`;
+	};
 	ui.list = (rows, render, empty) =>
 		rows && rows.length ? `<ul class="vxi-list">${rows.map(render).join("")}</ul>` : `<div class="vxi-empty">${ui.esc(empty || __("Nothing here."))}</div>`;
 

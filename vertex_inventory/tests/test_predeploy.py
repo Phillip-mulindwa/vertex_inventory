@@ -128,3 +128,23 @@ class TestReturnWithSims(MovementCase):
 		card = as_user(CLERK_USER, screens.item_card, ASSET, self.phone)
 		ret = next(a for a in card["actions"] if a["type"] == "Return")
 		self.assertIn("sims_on_return", [f["fieldname"] for f in ret["fields"]])
+
+
+class TestApprovalDetails(MovementCase):
+	def test_waiting_and_ready_to_submit_show_the_details(self):
+		from vertex_inventory.tests.utils import approve_as
+
+		make_user(CLERK_USER, "Inventory Clerk")
+		phone = make_asset(category=category("Networking", "Asset", "RT"), make="TP-Link", model="AX1500",
+			label="RT-HQ").name
+		move("Fault found", [phone])
+		draft = as_user(CLERK_USER, move, "Retire", [phone], submit=False, reason="Burnt out")
+		waiting = next(a for a in screens.waiting_approvals(CLERK_USER) if a["name"] == draft.name)
+		self.assertEqual(waiting["items"][0]["label"], "RT-HQ")
+		self.assertEqual(waiting["items"][0]["what"], "TP-Link AX1500")
+		self.assertEqual(waiting["reason"], "Burnt out")
+		approve_as(draft.name)
+		ready = as_user(CLERK_USER, screens.desk_panels)["todos"]["approved"]
+		self.assertIn(draft.name, [a["name"] for a in ready])
+		as_user(CLERK_USER, screens.submit_draft, doctype="Inventory Movement", name=draft.name)
+		self.assertEqual(state(ASSET, phone)["status"], "Retired")

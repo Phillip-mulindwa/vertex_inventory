@@ -46,3 +46,6 @@
 	border-radius: 10px; cursor: pointer; font-size: 14px; margin: 0; }
 .vxi-answer input:checked + span { font-weight: 600; }
 .vxi-hits { margin-top: 8px; }
+
+.vxi .vxi-small { font-size: 12px; line-height: 1.45; }
+.vxi .vxi-list li .vxi-small div { overflow-wrap: anywhere; }

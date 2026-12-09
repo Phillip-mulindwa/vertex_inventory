@@ -1,0 +1,78 @@
+# Copyright (c) 2026, Vertex International Recruitment and contributors
+# For license information, please see license.txt
+
+import frappe
+from frappe import _
+from frappe.model.document import Document
+from frappe.model.naming import make_autoname
+
+from vertex_inventory.custody import guard
+from vertex_inventory.validators import check_imei, clean
+from vertex_inventory.vertex_inventory.doctype.inventory_settings.inventory_settings import default_currency
+
+BYOD = "Personal (BYOD)"
+CUSTODY_FIELDS = ("status", "holder_type", "holder", "team", "location", "out_overnight", "out_since")
+NEW_ASSET = {"status": "In store", "holder_type": "Store", "holder": None}
+
+
+class InventoryAsset(Document):
+	def _set_defaults(self):
+		# Frappe fills any field called "currency" with the site's default currency (ZAR on some
+		# sites); a new asset takes Inventory Settings' currency unless one was sent
+		sent = self.get("currency")
+		super()._set_defaults()
+		if self.is_new() and not sent:
+			self.currency = default_currency()
+
+	def autoname(self):
+		# make_autoname from the controller (not meta.autoname) so deleting the latest asset never
+		# hands its number out again
+		if self.ownership == BYOD:
+			self.name = make_autoname("BYOD-.####", doc=self)
+			return
+		prefix = self.category and frappe.db.get_value("Inventory Category", self.category, "tag_prefix")
+		if not prefix:
+			frappe.throw(_("Choose an Asset category with a tag prefix before saving."), title=_("No tag prefix"))
+		self.name = make_autoname(f"VTX-{prefix}-.####", doc=self)
+
+	def validate(self):
+		guard(self, CUSTODY_FIELDS, NEW_ASSET)
+		self.check_category()
+		self.check_ownership()
+		self.check_identifiers()
+		if self.is_new() and not self.sim_slots and self.category:
+			self.sim_slots = frappe.db.get_value("Inventory Category", self.category, "default_sim_slots") or 0
+		if not self.currency:
+			self.currency = default_currency()
+
+	def check_category(self):
+		if frappe.db.get_value("Inventory Category", self.category, "tracking") != "Asset":
+			frappe.throw(_("{0} is a Bulk category. Choose an Asset category.").format(self.category))
+
+	def check_ownership(self):
+		if self.ownership == BYOD:
+			self.byod_owner_name = clean(self.byod_owner_name)
+			if not self.byod_owner_name:
+				frappe.throw(_("Enter the BYOD owner's name."), title=_("Owner missing"))
+
+	def check_identifiers(self):
+		for field in ("serial_no", "imei_1", "imei_2"):
+			self.set(field, clean(self.get(field)))
+		check_imei(self.imei_1, _("IMEI 1"))
+		check_imei(self.imei_2, _("IMEI 2"))
+		if self.imei_1 and self.imei_1 == self.imei_2:
+			frappe.throw(_("IMEI 1 and IMEI 2 cannot be the same."), title=_("Duplicate IMEI"))
+
+		other = ["!=", self.name or ""]
+		if self.serial_no and (dup := frappe.db.get_value(
+			"Inventory Asset", {"serial_no": self.serial_no, "name": other}
+		)):
+			frappe.throw(_("Serial no {0} is already on {1}.").format(self.serial_no, dup), frappe.UniqueValidationError,
+				title=_("Duplicate serial no"))
+		for imei in (self.imei_1, self.imei_2):
+			if imei and (dup := frappe.get_all(
+				"Inventory Asset", filters={"name": other}, or_filters={"imei_1": imei, "imei_2": imei},
+				pluck="name", limit=1,
+			)):
+				frappe.throw(_("IMEI {0} is already on {1}.").format(imei, dup[0]), frappe.UniqueValidationError,
+					title=_("Duplicate IMEI"))

@@ -1,0 +1,352 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "category",
+  "make",
+  "model",
+  "condition",
+  "column_break_details",
+  "ownership",
+  "byod_owner_name",
+  "byod_owner_user",
+  "photo",
+  "custody_section",
+  "status",
+  "holder_type",
+  "holder",
+  "team",
+  "column_break_custody",
+  "location",
+  "out_overnight",
+  "out_since",
+  "identifiers_section",
+  "serial_no",
+  "imei_1",
+  "imei_2",
+  "column_break_ids",
+  "sim_slots",
+  "has_esim",
+  "mdm_enrolled",
+  "purchase_section",
+  "purchase_date",
+  "purchase_price",
+  "currency",
+  "column_break_purchase",
+  "supplier",
+  "invoice",
+  "warranty_until",
+  "specs_section",
+  "specs",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "category",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Category",
+   "link_filters": "[[\"Inventory Category\",\"tracking\",\"=\",\"Asset\"]]",
+   "options": "Inventory Category",
+   "reqd": 1
+  },
+  {
+   "fieldname": "make",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Make"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Model"
+  },
+  {
+   "default": "New",
+   "fieldname": "condition",
+   "fieldtype": "Select",
+   "label": "Condition",
+   "options": "New\nGood\nFair\nDamaged"
+  },
+  {
+   "fieldname": "column_break_details",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Company",
+   "fieldname": "ownership",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Ownership",
+   "options": "Company\nPersonal (BYOD)",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.ownership=='Personal (BYOD)'",
+   "fieldname": "byod_owner_name",
+   "fieldtype": "Data",
+   "label": "BYOD owner name",
+   "mandatory_depends_on": "eval:doc.ownership=='Personal (BYOD)'"
+  },
+  {
+   "depends_on": "eval:doc.ownership=='Personal (BYOD)'",
+   "fieldname": "byod_owner_user",
+   "fieldtype": "Link",
+   "label": "BYOD owner user",
+   "options": "User"
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "Photo"
+  },
+  {
+   "description": "Changed only through an inventory movement.",
+   "fieldname": "custody_section",
+   "fieldtype": "Section Break",
+   "label": "Status and custody"
+  },
+  {
+   "default": "In store",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Pending approval\nIn store\nIssued\nNeeds check\nIn repair\nLost or stolen\nRetired",
+   "read_only": 1
+  },
+  {
+   "default": "Store",
+   "fieldname": "holder_type",
+   "fieldtype": "Select",
+   "label": "Holder type",
+   "no_copy": 1,
+   "options": "Person\nTeam\nStore",
+   "read_only": 1
+  },
+  {
+   "fieldname": "holder",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Holder",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "team",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Team",
+   "no_copy": 1,
+   "options": "Team",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_custody",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "location",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Location",
+   "no_copy": 1,
+   "options": "Inventory Location",
+   "read_only": 1
+  },
+  {
+   "fieldname": "out_overnight",
+   "fieldtype": "Check",
+   "label": "Out overnight",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "out_since",
+   "fieldtype": "Datetime",
+   "label": "Out since",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "identifiers_section",
+   "fieldtype": "Section Break",
+   "label": "Identifiers"
+  },
+  {
+   "fieldname": "serial_no",
+   "fieldtype": "Data",
+   "label": "Serial no",
+   "unique": 1
+  },
+  {
+   "fieldname": "imei_1",
+   "fieldtype": "Data",
+   "label": "IMEI 1",
+   "length": 15,
+   "unique": 1
+  },
+  {
+   "fieldname": "imei_2",
+   "fieldtype": "Data",
+   "label": "IMEI 2",
+   "length": 15,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_ids",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fetch_from": "category.default_sim_slots",
+   "fetch_if_empty": 1,
+   "fieldname": "sim_slots",
+   "fieldtype": "Int",
+   "label": "SIM slots"
+  },
+  {
+   "fieldname": "has_esim",
+   "fieldtype": "Check",
+   "label": "Has eSIM"
+  },
+  {
+   "fieldname": "mdm_enrolled",
+   "fieldtype": "Check",
+   "label": "MDM enrolled"
+  },
+  {
+   "collapsible": 1,
+   "depends_on": "eval:doc.ownership=='Company'",
+   "fieldname": "purchase_section",
+   "fieldtype": "Section Break",
+   "label": "Purchase"
+  },
+  {
+   "fieldname": "purchase_date",
+   "fieldtype": "Date",
+   "label": "Purchase date"
+  },
+  {
+   "fieldname": "purchase_price",
+   "fieldtype": "Currency",
+   "label": "Purchase price",
+   "options": "currency",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency"
+  },
+  {
+   "fieldname": "column_break_purchase",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Inventory Supplier"
+  },
+  {
+   "fieldname": "invoice",
+   "fieldtype": "Attach",
+   "label": "Invoice"
+  },
+  {
+   "fieldname": "warranty_until",
+   "fieldtype": "Date",
+   "label": "Warranty until"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "specs_section",
+   "fieldtype": "Section Break",
+   "label": "Specs"
+  },
+  {
+   "fieldname": "specs",
+   "fieldtype": "Table",
+   "label": "Specs",
+   "options": "Inventory Asset Spec"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Inventory Asset",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Inventory Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Approver"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Inventory Approver"
+  },
+  {
+   "create": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Clerk",
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "read": 1,
+   "role": "Inventory Team Lead"
+  },
+  {
+   "permlevel": 0,
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "search_fields": "make,model,serial_no,imei_1,holder",
+ "show_title_field_in_link": 0,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

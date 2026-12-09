@@ -9,4 +9,4 @@ Resume from the first unchecked part. Each part ends with migrate + full app tes
 - [x] Part 4 — Count Day import (176 tests OK)
 - [x] Part 5 — Reports (187 tests OK)
 - [x] Part 6 — Device Agreement (193 tests OK)
-- [ ] Part 7 — Hardening, README / RUNBOOK / DEPLOY
+- [x] Part 7 — Hardening, README / RUNBOOK / DEPLOY (195 tests OK, site clean)

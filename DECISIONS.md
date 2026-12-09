@@ -60,3 +60,8 @@ Choices made where the brief left room. One line each: decision — why.
 - Warning on save and submit by default; Settings "Require a device agreement" turns submit into a refusal. Optional "Current agreement version" makes only that version count.
 - Count-day import is exempt (it records existing holdings, not new handovers).
 - Agreements are kept by Managers and Clerks; Approvers read them. Holders don't see the list (it holds everyone's files).
+
+## Part 7 — hardening
+- Stock Count rows: expected / expected holder / scan stamps are set only by create_count and scan; rows added by hand are Unexpected.
+- Count-day import checks the uploader can read the File.
+- Other apps' uncommitted changes (frappe, hrms, library_management, livestock_management) predate this work (Feb–Apr 2026) and were left untouched.

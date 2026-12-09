@@ -184,4 +184,4 @@ def make_kit_issue(user: str, kit_template: str):
 			"items": [{"item_type": ASSET, "item": name} for name in chosen],
 		}).insert()
 		movement = doc.name
-	return {"movement": movement, "shortfalls": shortfalls}
+	return {"movement": movement, "count": len(chosen), "shortfalls": shortfalls}

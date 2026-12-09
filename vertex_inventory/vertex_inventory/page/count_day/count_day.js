@@ -63,13 +63,17 @@ frappe.pages["count-day"].on_page_load = function (wrapper) {
 	});
 	$root.on("click", ".vxi-dry", function () {
 		const $card = card(this);
-		frappe.call({ method: M + "dry_run", args: { kind: $card.data("kind"), file_url: files[$card.data("kind")] },
-			freeze: true, freeze_message: __("Checking every row…") }).then((r) => show($card, r.message));
+		const $btn = $(this).prop("disabled", true);
+		ui.call(M + "dry_run", { kind: $card.data("kind"), file_url: files[$card.data("kind")] },
+			{ freeze: true, freeze_message: __("Checking every row…") }).then((r) => show($card, r)).finally(() => $btn.prop("disabled", false));
 	});
 	$root.on("click", ".vxi-import", function () {
 		const $card = card(this);
-		frappe.confirm(__("Import this file now?"), () =>
-			frappe.call({ method: M + "import_file", args: { kind: $card.data("kind"), file_url: files[$card.data("kind")] },
-				freeze: true, freeze_message: __("Importing…") }).then((r) => show($card, r.message)));
+		const $btn = $(this);
+		frappe.confirm(__("Import this file now?"), () => {
+			$btn.prop("disabled", true);
+			ui.call(M + "import_file", { kind: $card.data("kind"), file_url: files[$card.data("kind")] },
+				{ freeze: true, freeze_message: __("Importing…") }).then((r) => show($card, r), () => $btn.prop("disabled", false));
+		});
 	});
 };

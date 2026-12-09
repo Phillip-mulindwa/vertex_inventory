@@ -74,3 +74,5 @@ Choices made where the brief left room. One line each: decision — why.
 - Every Link field on the custom pages and IT Desk dialogs is only_select (no "Create a new …").
 - Team Kit heading shows the check day ("Check of Fri 11 Dec"), worked out from week_start and the settings' check day.
 - IT Desk lookup with no match returns {not_found, message}; the page shows it inline — no exception, no console traceback.
+
+## Pre-deploy fixes (2026-12-10)

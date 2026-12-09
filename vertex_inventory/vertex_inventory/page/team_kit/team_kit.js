@@ -36,10 +36,12 @@ frappe.pages["team-kit"].on_page_load = function (wrapper) {
 				${rows || `<tr><td class="vxi-empty">${__("No members.")}</td></tr>`}</table></div></div>
 			<div class="vxi-card"><h3>${__("Weekly checks")} · ${__("Check of {0}", [moment(d.check_day).format("ddd D MMM")])}</h3>${checks}</div>`);
 		$root.off("click").on("click", "[data-verify]", function () {
+			const btn = this;
+			btn.disabled = true;
 			ui.call(CHECK + "lead_verify", { name: d.checks[$(this).data("verify")].name }).then(() => {
 				ui.toast(__("Verified."));
 				load();
-			});
+			}, () => (btn.disabled = false));
 		});
 	}
 	load();

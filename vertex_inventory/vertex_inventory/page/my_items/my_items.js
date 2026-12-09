@@ -61,27 +61,31 @@ frappe.pages["my-items"].on_page_load = function (wrapper) {
 
 	$root.on("click", "[data-ack]", function () {
 		const a = data.acks[$(this).data("ack")];
+		const btn = this;
+		btn.disabled = true;
 		ui.call(MOVE + "acknowledge", { movement_name: a.name }).then(() => {
 			ui.toast(__("Thanks, confirmed."));
 			load();
-		});
+		}, () => (btn.disabled = false));
 	});
 	$root.on("click", "[data-problem]", function () {
 		const it = data.items[$(this).data("problem")];
-		frappe.prompt([{ fieldname: "note", fieldtype: "Small Text", label: __("What is wrong?"), reqd: 1 }],
-			(v) => ui.call("report_problem", { item_type: it.item_type, item: it.name, note: v.note })
-				.then(() => ui.toast(__("IT has been told."))), __("Problem with {0}", [it.name]), __("Send"));
+		ui.dialog({ title: __("Problem with {0}", [it.label || it.name]), label: __("Send"),
+			fields: [{ fieldname: "note", fieldtype: "Small Text", label: __("What is wrong?"), reqd: 1 }],
+			send: (v) => ui.call("report_problem", { item_type: it.item_type, item: it.name, note: v.note }),
+			done: () => ui.toast(__("IT has been told.")) });
 	});
 	$root.on("click", "[data-self]", function () {
 		const it = data.items[$(this).data("self")];
 		const type = $(this).data("type");
 		const lost = /lost/.test(type);
-		frappe.prompt([{ fieldname: "reason", fieldtype: "Small Text", label: lost ? __("What happened?") : __("Why (optional)"), reqd: lost ? 1 : 0 }],
-			(v) => ui.call("self_service", { movement_type: type, item_type: it.item_type, item: it.name, reason: v.reason })
-				.then(() => {
-					ui.toast(lost ? __("Reported. IT will follow up.") : __("Recorded. Please bring it back by the morning."));
-					load();
-				}), lost ? __("Report {0} lost", [it.name]) : __("Take {0} out overnight", [it.name]), __("Confirm"));
+		ui.dialog({ title: lost ? __("Report {0} lost", [it.label || it.name]) : __("Take {0} out overnight", [it.label || it.name]),
+			fields: [{ fieldname: "reason", fieldtype: "Small Text", label: lost ? __("What happened?") : __("Why (optional)"), reqd: lost ? 1 : 0 }],
+			send: (v) => ui.call("self_service", { movement_type: type, item_type: it.item_type, item: it.name, reason: v.reason }),
+			done: () => {
+				ui.toast(lost ? __("Reported. IT will follow up.") : __("Recorded. Please bring it back by the morning."));
+				load();
+			} });
 	});
 	$root.on("click", ".vxi-photo", () => {
 		new frappe.ui.FileUploader({
@@ -104,11 +108,12 @@ frappe.pages["my-items"].on_page_load = function (wrapper) {
 				whatsapp_running: $root.find(`input[name=wa${i}]`).is(":checked") ? 1 : 0 });
 		}
 		if (c.photo_required && !photo) return frappe.msgprint(__("Please add the photo first."));
+		const $send = $root.find(".vxi-send").prop("disabled", true);
 		ui.call(CHECK + "submit_check", { name: c.name, answers, photo }).then((r) => {
 			ui.toast(__("Check sent: {0}.", [__(r.status)]));
 			photo = null;
 			load();
-		});
+		}, () => $send.prop("disabled", false));
 	});
 	load();
 };

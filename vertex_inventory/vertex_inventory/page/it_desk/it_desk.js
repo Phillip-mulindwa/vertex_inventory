@@ -132,34 +132,35 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 
 	function kit_dialog() {
 		ui.call("kits").then((kits) => {
-			const d = new frappe.ui.Dialog({
+			let movement = null;
+			const d = ui.dialog({
 				title: __("Issue a kit"),
 				fields: [
-					{ fieldname: "user", fieldtype: "Link", options: "User", label: __("Person"), reqd: 1, only_select: 1 },
-					{ fieldname: "kit", fieldtype: "Select", label: __("Kit"), reqd: 1, options: kits.map((k) => k.name).join("\n") },
+					{ fieldname: "user", fieldtype: "Link", options: "User", label: __("Person"), reqd: 1, only_select: 1,
+						change: () => { movement = null; d.get_primary_btn().text(__("Prepare")); } },
+					{ fieldname: "kit", fieldtype: "Select", label: __("Kit"), reqd: 1, options: kits.map((k) => k.name).join("\n"),
+						change: () => { movement = null; d.get_primary_btn().text(__("Prepare")); } },
 					{ fieldname: "result", fieldtype: "HTML" },
 				],
-				primary_action_label: __("Prepare"),
-				primary_action: go,
-			});
-			function go(v) {
-					if (d.movement) {
-						return ui.call("submit_draft", { movement: d.movement }).then(() => {
-							d.hide();
-							ui.toast(__("Kit issued ({0}).", [d.movement]));
-							refresh();
-						});
-					}
-					ui.call("vertex_inventory.vertex_inventory.doctype.inventory_movement.inventory_movement.make_kit_issue",
+				label: __("Prepare"),
+				// first click prepares the draft and keeps the dialog open; the second issues it
+				send: (v) => {
+					if (movement) return ui.call("submit_draft", { movement });
+					return ui.call("vertex_inventory.vertex_inventory.doctype.inventory_movement.inventory_movement.make_kit_issue",
 						{ user: v.user, kit_template: v.kit }).then((r) => {
-						d.movement = r.movement;
-						const items = r.movement ? `<p>${__("Draft {0} is ready.", [ui.link("Inventory Movement", r.movement)])}</p>` : `<p>${__("Nothing free to issue.")}</p>`;
+						movement = r.movement;
+						const items = r.movement ? `<p>${__("Draft {0} is ready: {1}.", [ui.link("Inventory Movement", r.movement), ui.items(r.count)])}</p>` : `<p>${__("Nothing free to issue.")}</p>`;
 						const gaps = r.shortfalls.length ? `<p class="text-danger">${r.shortfalls.map((s) => esc(s.message)).join("<br>")}</p>` : "";
 						d.fields_dict.result.$wrapper.html(items + gaps);
-						if (r.movement) d.set_primary_action(__("Issue now"), go);
+						if (r.movement) d.get_primary_btn().text(__("Issue now"));
+						return false;
 					});
-			}
-			d.show();
+				},
+				done: () => {
+					ui.toast(__("Kit issued ({0}).", [movement]));
+					refresh();
+				},
+			});
 		});
 	}
 	load_panels();

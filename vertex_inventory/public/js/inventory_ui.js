@@ -4,8 +4,43 @@ frappe.provide("vertex_inventory.ui");
 (function (ui) {
 	const S = "vertex_inventory.screens.";
 	ui.esc = (v) => frappe.utils.escape_html(v == null ? "" : String(v));
-	ui.call = (method, args = {}) =>
-		frappe.call({ method: method.includes(".") ? method : S + method, args, freeze: false }).then((r) => r && r.message);
+	// frappe.call returns a jQuery deferred (no .finally): wrap it in a real Promise. A server error
+	// rejects with a "shown" error (frappe has already shown the message), so callers can re-enable
+	// their buttons; unhandled ones are silenced below instead of filling the console.
+	const SHOWN = "vxi-shown";
+	ui.call = (method, args = {}, opts = {}) =>
+		new Promise((resolve, reject) => {
+			frappe.call({ method: method.includes(".") ? method : S + method, args, freeze: !!opts.freeze,
+				freeze_message: opts.freeze_message }).then(
+				(r) => resolve(r && r.message),
+				(xhr) => reject(Object.assign(new Error(SHOWN), { xhr, [SHOWN]: true })));
+		});
+	window.addEventListener("unhandledrejection", (e) => e.reason && e.reason[SHOWN] && e.preventDefault());
+
+	// Every action dialog: Confirm is disabled while sending; success closes it and runs done();
+	// an error leaves it open with Confirm enabled again.
+	ui.dialog = ({ title, fields, label, send, done, size }) => {
+		const d = new frappe.ui.Dialog({
+			title, size, fields,
+			primary_action_label: label || __("Confirm"),
+			primary_action(values) {
+				d.disable_primary_action();
+				Promise.resolve()
+					.then(() => send(values, d))
+					.then((r) => {
+						if (r === false) return d.enable_primary_action(); // the sender kept the dialog open
+						d.hide();
+						done && done(r);
+					})
+					.catch(() => d.enable_primary_action());
+			},
+		});
+		d.show();
+		return d;
+	};
+	ui.plural = (n, one, many) => (Number(n) === 1 ? __("1 {0}", [one]) : __("{0} {1}", [n, many]));
+	ui.items = (n) => ui.plural(n, __("item"), __("items"));
+	ui.datetime = (dt) => (dt ? frappe.datetime.str_to_user(dt) : "");
 	ui.toast = (message, ok = true) => frappe.show_alert({ message: ui.esc(message), indicator: ok ? "green" : "orange" }, 5);
 	ui.page = (wrapper, title) => {
 		const page = frappe.ui.make_app_page({ parent: wrapper, title, single_column: true });
@@ -34,28 +69,22 @@ frappe.provide("vertex_inventory.ui");
 	};
 
 	// one dialog per movement: the server says what to ask
-	ui.action_dialog = (card, action, done) => {
-		const d = new frappe.ui.Dialog({
-			title: `${__(action.type)} · ${card.name}`,
+	ui.action_dialog = (card, action, done) =>
+		ui.dialog({
+			title: `${__(action.type)} · ${card.label || card.name}`,
 			fields: [
 				...(action.description ? [{ fieldtype: "HTML", options: `<p class="vxi-muted">${ui.esc(__(action.description))}</p>` }] : []),
+				...(action.warning ? [{ fieldtype: "HTML", options: `<p class="text-warning">${ui.esc(action.warning)}</p>` }] : []),
 				...action.fields,
 				...(action.approval ? [{ fieldtype: "HTML", options: `<p class="vxi-muted">${__("This needs an approver: it is saved as a draft and sent for approval.")}</p>` }] : []),
 			],
-			primary_action_label: action.approval ? __("Send for approval") : __("Confirm"),
-			primary_action(values) {
-				d.disable_primary_action();
-				ui.call("act", { movement_type: action.type, item_type: card.item_type, item: card.name, values })
-					.then((r) => {
-						d.hide();
-						ui.toast(r.docstatus ? __("{0} done ({1}).", [__(action.type), r.movement]) : __("{0} sent for approval.", [r.movement]));
-						done && done(r);
-					})
-					.finally(() => d.enable_primary_action());
+			label: action.approval ? __("Send for approval") : __(action.label || "Confirm"),
+			send: (values) => ui.call("act", { movement_type: action.type, item_type: card.item_type, item: card.name, values }),
+			done: (r) => {
+				ui.toast(r.docstatus ? __("{0} done ({1}).", [__(action.type), r.movement]) : __("{0} sent for approval.", [r.movement]));
+				done && done(r);
 			},
 		});
-		d.show();
-	};
 })(vertex_inventory.ui);
 
 vertex_inventory.ui.approve = (row) =>
@@ -64,7 +93,7 @@ vertex_inventory.ui.approve = (row) =>
 			vertex_inventory.ui.call("vertex_inventory.approval.approve", { doctype: row.doctype, name: row.name }).then(() => {
 				vertex_inventory.ui.toast(__("Approved. The creator can now submit it."));
 				resolve();
-			}));
+			}, () => resolve()));
 	});
 
 frappe.provide("vertex_inventory.labels");

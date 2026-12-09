@@ -43,6 +43,9 @@ class EquipmentExpense(SettingsCurrency, Document):
 				if name and frappe.db.get_value(doctype, name, "status") == "Retired":
 					frappe.throw(_("{0} is Retired: only an expense of type Other can be recorded against it.").format(name),
 						title=_("Retired"))
+		if self.expense_type in NEEDS_LINE and frappe.db.get_value(LINE, self.line, "status") == "Lost":
+			frappe.throw(_("Line {0} is Lost: no {1} can be bought for it.").format(self.line, _(self.expense_type)),
+				title=_("Lost line"))
 		money.apply(self, "amount", "amount_ugx", "expense_date")
 		approval.guard(self)
 		if not self.flags.get("from_batch") and self.is_new():

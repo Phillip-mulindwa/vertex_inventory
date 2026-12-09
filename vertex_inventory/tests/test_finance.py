@@ -267,6 +267,18 @@ class TestExpense(FinanceCase):
 		self.assertRefused(expense, "Airtime", line=line, contains="Retired")
 		expense("Other", asset=asset)
 
+	def test_no_airtime_or_data_for_lost_lines(self):
+		line = make_line("0772300104").name
+		force(LINE, line, status="Lost")
+		for expense_type in ("Airtime", "Data bundle"):
+			with self.subTest(expense_type=expense_type):
+				self.assertRefused(expense, expense_type, line=line, contains="is Lost")
+		for expense_type in ("SIM replacement", "Other"):  # other types stay allowed on Lost items
+			self.assertEqual(expense(expense_type, line=line).docstatus, 1)
+		asset = make_asset().name
+		force(ASSET, asset, status="Lost or stolen")
+		self.assertEqual(expense("Accessory", asset=asset).docstatus, 1)
+
 	def test_total_cost_follows_expenses(self):
 		asset = make_asset(purchase_price=100000).name
 		self.assertEqual(frappe.db.get_value(ASSET, asset, "total_cost_ugx"), 100000)

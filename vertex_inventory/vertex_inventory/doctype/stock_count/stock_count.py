@@ -16,12 +16,30 @@ from vertex_inventory.movement_rules import ASSET, LINE, LINE_DEAD
 from vertex_inventory.validators import normalise_number
 
 NOTE_NEEDED = ("Missing", "Problem")
+FLAG = "inventory_stock_count_system"  # create_count / scan are filling rows
+SYSTEM_ROW_FIELDS = ("item_type", "item", "expected", "expected_holder", "scanned_at", "scanned_by")
 
 
 class StockCount(Document):
 	def validate(self):
+		self.guard_rows()
 		for row in self.rows:
 			row.result = result_of(row)
+
+	def guard_rows(self):
+		"""Only create_count / scan say what was expected and who scanned it; by hand a row is Unexpected."""
+		if frappe.flags.get(FLAG):
+			return
+		before = {} if self.is_new() else {r.name: r for r in (self.get_doc_before_save() or frappe.get_doc(
+			self.doctype, self.name)).rows}
+		for row in self.rows:
+			if old := before.get(row.name):
+				for field in SYSTEM_ROW_FIELDS:
+					row.set(field, old.get(field))
+			else:  # a row added by hand
+				row.expected, row.scanned_at, row.scanned_by = 0, None, None
+				row.expected_holder = frappe.db.get_value(row.item_type, row.item, "holder") if row.item_type and row.item \
+					else None
 
 	def before_submit(self):
 		if gaps := [str(r.idx) for r in self.rows if r.result in NOTE_NEEDED and not (r.note or "").strip()]:
@@ -96,7 +114,11 @@ def make_count(count_type: str, team: str | None = None, location: str | None = 
 		"rows": [{"item_type": t, "item": n, "expected_holder": h, "expected": 1}
 			for t, n, h in expected_items(count_type, team, location, week)],
 	})
-	doc.insert(ignore_permissions=True)
+	frappe.flags[FLAG] = True
+	try:
+		doc.insert(ignore_permissions=True)
+	finally:
+		frappe.flags[FLAG] = False
 	return doc
 
 
@@ -148,5 +170,9 @@ def scan(count: str, code: str):
 	row.found, row.scanned_at, row.scanned_by = 1, now_datetime(), frappe.session.user
 	if item_type == LINE:
 		row.sim_where_recorded = row.whatsapp_running = 1  # assumed fine; untick what is not
-	doc.save(ignore_permissions=True)
+	frappe.flags[FLAG] = True
+	try:
+		doc.save(ignore_permissions=True)
+	finally:
+		frappe.flags[FLAG] = False
 	return {"row": row.idx, "item": item, "result": row.result, "already": False}

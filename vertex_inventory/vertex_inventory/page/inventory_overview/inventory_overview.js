@@ -20,7 +20,11 @@ frappe.pages["inventory-overview"].on_page_load = function (wrapper) {
 	const counts = (obj) => ui.list(Object.entries(obj).sort(), ([k, v]) => `<li><span>${ui.pill(k)}</span><b>${v}</b></li>`);
 
 	function render(d) {
-		$root.html(`
+		const rates = (d.missing_rates || []).length ? `<div class="vxi-card" style="border-left:4px solid var(--orange-500)">
+			<b>${__("Exchange rates missing")}</b>
+			${ui.list(d.missing_rates, (r) => `<li><span>${esc(__("{0} for {1}: {2} without a rate", [r.currency, moment(r.month).format("MMMM YYYY"), ui.plural(r.records, __("record"), __("records"))]))}</span>
+				<a href="/app/inventory-exchange-rate/new?currency=${encodeURIComponent(r.currency)}&month=${r.month}">${__("Add the rate")}</a></li>`)}</div>` : "";
+		$root.html(`${rates}
 			<div class="vxi-cols">
 				${stat(__("Active assets value (UGX)"), format_number(d.active_value_ugx, null, 0))}
 				${stat(__("Lost this month"), d.lost_this_month)}

@@ -13,7 +13,6 @@ from frappe.utils import now_datetime
 from vertex_inventory import weekly
 from vertex_inventory.movement_engine import is_staff
 from vertex_inventory.movement_rules import ASSET, LINE, LINE_DEAD
-from vertex_inventory.validators import normalise_number
 
 NOTE_NEEDED = ("Missing", "Problem")
 FLAG = "inventory_stock_count_system"  # create_count / scan are filling rows
@@ -143,12 +142,15 @@ def find_item(code: str) -> tuple[str, str] | None:
 	if asset := frappe.get_all(ASSET, or_filters={"imei_1": code, "imei_2": code, "serial_no": code}, pluck="name",
 			limit=1):
 		return ASSET, asset[0]
-	try:
-		number = normalise_number(code)
-	except frappe.ValidationError:
-		frappe.clear_messages()
-		return None
-	return (LINE, number) if frappe.db.exists(LINE, number) else None
+	if asset := frappe.db.get_value(ASSET, {"label": code}):
+		return ASSET, asset
+	from vertex_inventory.validators import number_candidates
+
+	# no network is known for a typed number: try the default country, then Uganda and the UK
+	for number in number_candidates(code):
+		if frappe.db.exists(LINE, number):
+			return LINE, number
+	return None
 
 
 @frappe.whitelist()

@@ -12,6 +12,7 @@
   "default_office_location",
   "take_out_return_by",
   "inactive_line_warning_days",
+  "default_country_code",
   "checks_section",
   "check_mode",
   "weekly_check_day",
@@ -91,6 +92,13 @@
    "fieldname": "inactive_line_warning_days",
    "fieldtype": "Int",
    "label": "Inactive line warning days"
+  },
+  {
+   "fieldname": "default_country_code",
+   "fieldtype": "Data",
+   "label": "Default country code",
+   "default": "+44",
+   "description": "For numbers written with a leading 0 when the line's network is not set: +44 (UK) or +256 (Uganda)."
   },
   {
    "description": "All times are Kampala time (System Settings time zone).",
@@ -223,7 +231,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 21:00:00.000000",
+ "modified": "2026-12-10 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Settings",

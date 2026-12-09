@@ -1,0 +1,57 @@
+{
+ "actions": [],
+ "autoname": "field:network_name",
+ "creation": "2026-12-10 11:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "network_name",
+  "country",
+  "inactivity_warning_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "network_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Network",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Country",
+   "options": "UK\nUganda",
+   "reqd": 1
+  },
+  {
+   "description": "A line on this network is marked at risk after this many days without a top-up or working check. Empty uses Inventory Settings' Inactive line warning days.",
+   "fieldname": "inactivity_warning_days",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Inactivity warning days"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-10 11:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Mobile Network",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "email": 1, "export": 1, "print": 1, "read": 1, "report": 1, "role": "Inventory Manager", "share": 1, "write": 1},
+  {"read": 1, "report": 1, "role": "Inventory Approver"},
+  {"read": 1, "report": 1, "role": "Inventory Clerk"},
+  {"read": 1, "role": "Inventory Team Lead"}
+ ],
+ "quick_entry": 1,
+ "sort_field": "network_name",
+ "sort_order": "ASC",
+ "states": [],
+ "track_changes": 1
+}

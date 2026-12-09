@@ -21,7 +21,7 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 6 Line Register "Registered under"; IT Desk accounts show the number
 - [x] 7 Small fixes (dry-run errors and "No category X" are part of 11)
 - [x] 8 Line card / form header: registered under, sim type, where, activated using; number search answers all
-- [ ] 9 UK numbers, Mobile Network doctype, import duplicates, lost-line checklist by country, GBP rate warning
+- [x] 9 UK numbers (duplicate-in-file error is part of 11), Mobile Network doctype, import duplicates, lost-line checklist by country, GBP rate warning
 - [ ] 10 Inventory Asset.label
 - [ ] 11 Count-day import in the prepared format
 - [ ] 12 eSIM support

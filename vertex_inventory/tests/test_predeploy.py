@@ -178,3 +178,56 @@ class TestLineSummary(MovementCase):
 		self.assertIn("Faven Test's own phone", s["sim_where"])
 		self.assertEqual(s["activated_using"], [f"Faven · {phone}"])
 		self.assertEqual(s["used_by"], frappe.utils.get_fullname(HOLDER))
+
+
+class TestNumbers(MovementCase):
+	def test_uk_and_e164(self):
+		from vertex_inventory.validators import normalise_number as n
+
+		self.assertEqual(n("447700900123"), "+447700900123")
+		self.assertEqual(n("07700 900123"), "+447700900123")  # default country code +44
+		self.assertEqual(n("07700900123", "EE"), "+447700900123")
+		self.assertEqual(n("0772123456", "MTN"), "+256772123456")  # the network's country wins
+		self.assertEqual(n("+33612345678"), "+33612345678")  # any E.164
+		frappe.db.set_single_value("Inventory Settings", "default_country_code", "+256")
+		self.assertEqual(n("0772123456"), "+256772123456")
+		with self.assertRaises(frappe.ValidationError) as ctx:
+			n("12")
+		self.assertIn("+447700900123 (UK)", str(ctx.exception))
+		self.assertIn("+256772123456 (Uganda)", str(ctx.exception))
+
+	def test_a_typed_number_is_found_whatever_its_country(self):
+		from vertex_inventory.vertex_inventory.doctype.stock_count.stock_count import find_item
+
+		make_line("0772900051", network="MTN")
+		make_line("07700900051", network="EE")
+		self.assertEqual(find_item("0772900051"), (LINE, "+256772900051"))
+		self.assertEqual(find_item("07700900051"), (LINE, "+447700900051"))
+
+	def test_duplicate_number_is_a_clear_error(self):
+		make_line("07700900052", network="EE")
+		self.assertRefused(make_line, "+447700900052", network="EE", contains="already exists")
+
+	def test_network_days_decide_at_risk(self):
+		from vertex_inventory import schedulers
+		from vertex_inventory.tests.utils import frozen
+
+		frappe.db.set_value("Mobile Network", "giffgaff", "inactivity_warning_days", 10)
+		with frozen("2026-12-01 09:00:00"):
+			line = make_line("07700900053", network="giffgaff").name
+			other = make_line("07700900054", network="EE").name
+			move("Mark active", [line])
+			move("Mark active", [other])
+		with frozen("2026-12-20 09:00:00"):
+			schedulers.lines_at_risk(frappe.utils.now_datetime())
+		self.assertEqual(state(LINE, line)["status"], "At risk")
+		self.assertEqual(state(LINE, other)["status"], "Active")  # 60 days from Settings
+
+	def test_lost_uk_and_uganda_lines(self):
+		from vertex_inventory import lost
+
+		uk = frappe._dict(name="+447700900055", network="EE", sim_type="eSIM")
+		ug = frappe._dict(name="+256772900055", network="MTN", sim_type="Physical SIM")
+		self.assertIn("request a replacement SIM/eSIM", lost.block_step(uk))
+		self.assertNotIn("police", lost.block_step(uk))
+		self.assertIn("police letter", lost.block_step(ug))

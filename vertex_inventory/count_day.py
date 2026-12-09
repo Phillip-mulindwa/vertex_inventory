@@ -266,15 +266,22 @@ def import_line(row, received: dict):
 	return doc.name
 
 
+def existing_line(raw: str) -> str:
+	"""The Phone Line a number in a file refers to (no network given: every country's form is tried)."""
+	from vertex_inventory.validators import number_candidates
+
+	found = number_candidates(raw)
+	if not found:
+		raise RowError(_("{0} is not a phone number.").format(raw))
+	for number in found:
+		if frappe.db.exists(LINE, number):
+			return number
+	raise RowError(_("No line {0} (import lines first).").format(found[0]))
+
+
 def import_account(row, received: dict):
 	_need(row, "line", "app", "activated_using_person")
-	try:
-		line = normalise_number(row["line"])
-	except frappe.ValidationError:
-		frappe.clear_messages()
-		raise RowError(_("{0} is not a phone number.").format(row["line"]))
-	if not frappe.db.exists(LINE, line):
-		raise RowError(_("No line {0} (import lines first).").format(line))
+	line = existing_line(row["line"])
 	doc = frappe.get_doc({
 		"doctype": "Line Account", "line": line, "app": row["app"], "profile_name": row.get("profile_name"),
 		"running_on": _asset_ref(row.get("running_on")), "activated_using_person": row["activated_using_person"],

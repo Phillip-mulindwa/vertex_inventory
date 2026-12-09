@@ -528,6 +528,18 @@ def kit_rows(team: str) -> list[dict]:
 # ------------------------------------------------------------------------------ Overview
 
 
+def missing_rates() -> list[dict]:
+	"""Months with an expense or purchase in a foreign currency (GBP…) but no exchange rate for it."""
+	rows = frappe.db.sql("""
+		select currency, date_format(day, '%%Y-%%m-01') as month, count(*) as records from (
+			select currency, expense_date as day from `tabEquipment Expense` where docstatus < 2
+			union all select currency, purchase_date as day from `tabEquipment Purchase` where docstatus < 2
+		) x where currency is not null and currency != 'UGX' and day is not null
+		group by currency, month order by month, currency""", as_dict=True)
+	return [r for r in rows if not frappe.db.exists("Inventory Exchange Rate", {"currency": r.currency,
+		"month": r.month})]
+
+
 @frappe.whitelist()
 def overview():
 	user = frappe.session.user
@@ -566,7 +578,7 @@ def overview():
 		"lost_this_month": moved(("Report lost", "Report line lost")),
 		"retired_this_month": moved(("Retire", "Retire line")), "written_off_this_month": written_off,
 		"lines_blocked": cint(lines.get("Blocked")), "lines_at_risk": cint(lines.get("At risk")),
-		"teams": teams, "approvals": waiting_approvals(user), "month": month}
+		"teams": teams, "approvals": waiting_approvals(user), "month": month, "missing_rates": missing_rates()}
 
 
 @frappe.whitelist()

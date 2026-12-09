@@ -110,8 +110,6 @@ class EquipmentPurchase(SettingsCurrency, Document):
 							frappe.UniqueValidationError)
 			else:
 				unit.serial_no = unit.imei_1 = unit.imei_2 = None
-				if not unit.network:
-					frappe.throw(_("Unit {0}: choose the network.").format(unit.idx))
 				unit.number = normalise_number(unit.number, unit.network)
 				once(numbers, unit.number, _("number"), unit)
 				if frappe.db.exists(LINE, unit.number):

@@ -143,12 +143,16 @@ def repairs_overdue(now: datetime):
 
 
 def lines_at_risk(now: datetime):
-	days = cint(weekly.settings().inactive_line_warning_days)
-	if days <= 0:
-		return
-	cutoff = now.date() - timedelta(days=days)
+	default_days = cint(weekly.settings().inactive_line_warning_days)
+	network_days = {n.name: cint(n.inactivity_warning_days) for n in frappe.get_all("Mobile Network",
+		fields=["name", "inactivity_warning_days"]) if cint(n.inactivity_warning_days) > 0}
 	for line in frappe.get_all(LINE, filters={"status": ["in", ("Active", "Off")]},
-			fields=["name", "last_top_up", "last_checked_working", "creation"]):
+			fields=["name", "network", "last_top_up", "last_checked_working", "creation"]):
+		# the network's own window (e.g. giffgaff), else Inventory Settings' inactive_line_warning_days
+		days = network_days.get(line.network) or default_days
+		if days <= 0:
+			continue
+		cutoff = now.date() - timedelta(days=days)
 		seen = [getdate(d) for d in (line.last_top_up, line.last_checked_working) if d]
 		activity = max(seen) if seen else None
 		if (activity and activity >= cutoff) or (not activity and getdate(line.creation) >= cutoff):

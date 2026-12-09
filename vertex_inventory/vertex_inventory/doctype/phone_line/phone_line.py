@@ -30,6 +30,9 @@ class PhoneLine(SettingsCurrency, Document):
 	def validate(self):
 		guard(self, CUSTODY_FIELDS, NEW_LINE)
 		self.number = normalise_number(self.number, self.network)
+		if self.is_new() and frappe.db.exists("Phone Line", self.number):
+			frappe.throw(_("Line {0} already exists.").format(self.number), frappe.UniqueValidationError,
+				title=_("Duplicate number"))
 		if not self.currency:
 			self.currency = default_currency()
 		guard_purchase_fields(self, ("purchase", "purchase_price"))

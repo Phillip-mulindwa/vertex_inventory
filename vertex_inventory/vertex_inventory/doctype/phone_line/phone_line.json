@@ -58,12 +58,12 @@
   },
   {
    "fieldname": "network",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Network",
-   "options": "MTN\nAirtel\nLycamobile\nUK\nOther",
-   "reqd": 1
+   "options": "Mobile Network",
+   "description": "Optional. Its country decides how a number written with a leading 0 is saved."
   },
   {
    "fieldname": "iccid",
@@ -267,7 +267,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-10 10:00:00.000000",
+ "modified": "2026-12-10 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Phone Line",

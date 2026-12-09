@@ -10,6 +10,12 @@ from vertex_inventory.permissions import ROLES
 
 LOCATIONS = ("Kampala office", "IT store")
 
+# (network, country); inactivity days are left empty (Settings' inactive_line_warning_days applies)
+NETWORKS = (
+	("EE", "UK"), ("O2", "UK"), ("Vodafone", "UK"), ("Three", "UK"), ("giffgaff", "UK"), ("Lebara", "UK"),
+	("Lycamobile", "UK"), ("Voxi", "UK"), ("MTN", "Uganda"), ("Airtel", "Uganda"),
+)
+
 # (name, tracking, tag_prefix, default_sim_slots, expected_life_months, parent, is_group)
 CATEGORIES = (
 	("Phones", "Asset", "PH", 2, 24, None, 0),
@@ -32,6 +38,7 @@ SETTINGS_DEFAULTS = {
 	"purchase_approval_threshold": 0,
 	"take_out_return_by": "10:00:00",
 	"inactive_line_warning_days": 60,
+	"default_country_code": "+44",
 	"default_office_location": "Kampala office",
 	"expense_approval_threshold": 0,
 	"receipt_required_above": 0,
@@ -65,6 +72,7 @@ def setup():
 	make_categories()
 	mark_data_wipe()
 	make_kits()
+	make_networks()
 	settle_settings()  # last: some settings name the locations and kits made above
 
 
@@ -88,6 +96,13 @@ def settle_settings():
 		if field in SETTINGS_LINKS and not frappe.db.exists(SETTINGS_LINKS[field], value):
 			continue  # renamed or removed on this site: leave it for the manager to choose
 		frappe.db.set_single_value("Inventory Settings", field, value)
+
+
+def make_networks():
+	for name, country in NETWORKS:
+		if not frappe.db.exists("Mobile Network", name):
+			frappe.get_doc({"doctype": "Mobile Network", "network_name": name, "country": country}).insert(
+				ignore_permissions=True)
 
 
 def make_locations():

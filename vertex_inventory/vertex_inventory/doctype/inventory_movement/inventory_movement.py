@@ -11,6 +11,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, now_datetime
 
+from vertex_inventory import approval
 from vertex_inventory import movement_engine as engine
 from vertex_inventory.movement_rules import (
 	APPROVAL_TYPES, ASSET, BULK, NOTIFY_TYPES, RULES, SELF_SERVICE_TYPES,
@@ -49,24 +50,19 @@ class InventoryMovement(Document):
 				if row.item in seen:
 					frappe.throw(_("Row {0}: {1} is already in this movement.").format(row.idx, row.item))
 				seen.add(row.item)
-		self.guard_approval()
+		approval.guard(self)
 		self.guard_acknowledgement()
 		check_self_service(self)
 
-	def guard_approval(self):
-		"""approved_by/at are set only by approve(); changing the items or the type clears them."""
-		if self.is_new():
-			self.approved_by = self.approved_at = None
-			return
-		before = self.get_doc_before_save()
-		if not before:
-			return
-		if (self.approved_by, str(self.approved_at or "")) != (before.approved_by, str(before.approved_at or "")):
-			frappe.throw(_("Approval is given only with the Approve action."), frappe.PermissionError)
-		if before.approved_by and approval_key(self) != approval_key(before):
-			self.approved_by = self.approved_at = None
-			frappe.msgprint(_("The items changed, so the approval was cleared. Ask for approval again."),
-				alert=True)
+	# approval (vertex_inventory.approval)
+	def needs_approval(self) -> bool:
+		return self.movement_type in APPROVAL_TYPES
+
+	def approval_key(self) -> tuple:
+		return (self.movement_type, tuple(tuple(str(r.get(k) or "") for k in ROW_KEY) for r in self.items))
+
+	def approval_label(self) -> str:
+		return _(self.movement_type)
 
 	def guard_acknowledgement(self):
 		if self.is_new():
@@ -82,15 +78,11 @@ class InventoryMovement(Document):
 		check_self_service(self)
 		engine.submit(self)
 		if self.movement_type in NOTIFY_TYPES and self.to_holder_type == "Person" and self.to_user:
-			notify(self.to_user, _("{0} items were issued to you on {1}. Please acknowledge.").format(
+			approval.notify(self.to_user, _("{0} items were issued to you on {1}. Please acknowledge.").format(
 				len(self.items), self.name), self)
 
 	def on_cancel(self):
 		engine.cancel(self)
-
-
-def approval_key(doc) -> tuple:
-	return (doc.movement_type, tuple(tuple(str(r.get(k) or "") for k in ROW_KEY) for r in doc.items))
 
 
 def check_self_service(doc):
@@ -108,45 +100,14 @@ def check_self_service(doc):
 			frappe.throw(_("Row {0}: {1} is not held by you.").format(row.idx, row.item), frappe.PermissionError)
 
 
-def notify(user: str, subject: str, doc):
-	frappe.get_doc({
-		"doctype": "Notification Log",
-		"for_user": user,
-		"from_user": frappe.session.user,
-		"type": "Alert",
-		"subject": subject,
-		"document_type": doc.doctype,
-		"document_name": doc.name,
-	}).insert(ignore_permissions=True)
-
-
 @frappe.whitelist()
 def approve(movement_name: str):
-	user = frappe.session.user
-	if not engine.has_any_role(user, APPROVER, MANAGER):
-		frappe.throw(_("Only an Inventory Approver or Manager can approve."), frappe.PermissionError)
-	doc = frappe.get_doc("Inventory Movement", movement_name)
-	if doc.docstatus != 0:
-		frappe.throw(_("Only a draft can be approved."))
-	if doc.movement_type not in APPROVAL_TYPES:
-		frappe.throw(_("{0} does not need approval.").format(_(doc.movement_type)))
-	if user == doc.owner and not engine.has_any_role(user, MANAGER):
-		frappe.throw(_("You created this movement; another approver must approve it."), frappe.PermissionError)
-	doc.db_set({"approved_by": user, "approved_at": now_datetime()}, notify=True)
-	return {"approved_by": doc.approved_by, "approved_at": doc.approved_at}
+	return approval.approve("Inventory Movement", movement_name)
 
 
 @frappe.whitelist()
 def request_approval(movement_name: str):
-	doc = frappe.get_doc("Inventory Movement", movement_name)
-	doc.check_permission("write")
-	if doc.docstatus != 0 or doc.movement_type not in APPROVAL_TYPES:
-		frappe.throw(_("Only a draft {0} needs approval.").format(_(" / ").join(APPROVAL_TYPES)))
-	approvers = sorted(set(frappe.get_all("Has Role", filters={"role": APPROVER, "parenttype": "User"}, pluck="parent"))
-		& set(frappe.get_all("User", filters={"enabled": 1}, pluck="name")))
-	for approver in approvers:
-		notify(approver, _("{0} ({1}) is waiting for your approval.").format(doc.name, _(doc.movement_type)), doc)
-	return approvers
+	return approval.request_approval("Inventory Movement", movement_name)
 
 
 @frappe.whitelist()

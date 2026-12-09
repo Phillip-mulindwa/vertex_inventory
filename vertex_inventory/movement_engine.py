@@ -16,12 +16,13 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime, today
 
+from vertex_inventory import approval
 from vertex_inventory.custody import FLAG
 from vertex_inventory.movement_rules import (
 	ASSET, BULK, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES, STATE_FIELDS, STORE, TO,
 	Rule,
 )
-from vertex_inventory.permissions import APPROVER, CLERK, MANAGER
+from vertex_inventory.permissions import CLERK, MANAGER
 from vertex_outreach.vertex_outreach.doctype.team.team import team_of_user
 
 LATER = "A later movement changed this item. Cancel that one first."
@@ -162,17 +163,7 @@ def check_header(mov, rule: Rule):
 	if rule.person and not mov.to_user:
 		fail(_("{0} needs the person (To user).").format(_(mov.movement_type)))
 	if rule.approval:
-		check_approval(mov)
-
-
-def check_approval(mov):
-	if not (mov.approved_by and mov.approved_at):
-		fail(_("{0} needs an Inventory Approver to approve it first.").format(_(mov.movement_type)),
-			title=_("Approval needed"))
-	if not has_any_role(mov.approved_by, APPROVER, MANAGER):
-		fail(_("{0} no longer holds an approver role; ask for approval again.").format(mov.approved_by))
-	if mov.approved_by == mov.owner and not has_any_role(mov.approved_by, MANAGER):
-		fail(_("The person who created a movement cannot approve it."))
+		approval.check(mov)
 
 
 def custody_to(mov) -> dict:

@@ -159,3 +159,25 @@ class TestNaming(InventoryTestCase):
 		asset = make_asset(category=phones())
 		self.assertEqual(asset.sim_slots, frappe.db.get_value("Inventory Category", phones(), "default_sim_slots"))
 		self.assertEqual(asset.currency, frappe.db.get_single_value("Inventory Settings", "default_currency"))
+
+
+class TestPartAFixes(InventoryTestCase):
+	def test_category_and_ownership_set_only_once(self):
+		asset = make_asset(category=phones())
+		for field, value in (("category", laptops()), ("ownership", "Personal (BYOD)")):
+			doc = frappe.get_doc("Inventory Asset", asset.name)
+			doc.set(field, value)
+			doc.byod_owner_name = "Jane Staff"
+			self.assertRaises(frappe.CannotChangeConstantError, doc.save)
+		self.assertRaises(frappe.CannotChangeConstantError, frappe.client.set_value,
+			"Inventory Asset", asset.name, "category", laptops())
+
+	def test_line_currency_from_settings(self):
+		line = make_line("0772000061", monthly_airtime_budget=15000)
+		self.assertEqual(line.currency, frappe.db.get_single_value("Inventory Settings", "default_currency"))
+		self.assertEqual(frappe.get_meta("Phone Line").get_field("monthly_airtime_budget").options, "currency")
+		self.assertEqual(make_line("0772000062", currency="USD").currency, "USD")
+
+	def test_track_changes_on_every_doctype(self):
+		for name in frappe.get_all("DocType", filters={"module": "Vertex Inventory", "istable": 0}, pluck="name"):
+			self.assertTrue(frappe.get_meta(name).track_changes, name)

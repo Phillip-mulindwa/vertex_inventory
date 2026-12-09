@@ -1,0 +1,112 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"ihdr000001\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Inventory</b></span>\", \"col\": 12}}, {\"id\": \"ishort0000\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Assets\", \"col\": 3}}, {\"id\": \"ishort0001\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Phone Lines\", \"col\": 3}}, {\"id\": \"ishort0002\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Line Accounts\", \"col\": 3}}, {\"id\": \"ishort0003\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Bulk Items\", \"col\": 3}}, {\"id\": \"ishort0004\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Kit Templates\", \"col\": 3}}, {\"id\": \"ishort0005\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Categories\", \"col\": 3}}, {\"id\": \"ishort0006\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Locations\", \"col\": 3}}, {\"id\": \"ishort0007\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Suppliers\", \"col\": 3}}, {\"id\": \"ishort0008\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 3}}]",
+ "creation": "2026-12-09 10:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "stock",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Inventory",
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Inventory",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "Inventory Manager"
+  },
+  {
+   "role": "Inventory Approver"
+  },
+  {
+   "role": "Inventory Clerk"
+  },
+  {
+   "role": "Inventory Team Lead"
+  }
+ ],
+ "sequence_id": 60.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Assets",
+   "link_to": "Inventory Asset",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Phone Lines",
+   "link_to": "Phone Line",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Line Accounts",
+   "link_to": "Line Account",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Bulk Items",
+   "link_to": "Bulk Item",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Kit Templates",
+   "link_to": "Kit Template",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Categories",
+   "link_to": "Inventory Category",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Locations",
+   "link_to": "Inventory Location",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "doctype": "Workspace Shortcut",
+   "label": "Suppliers",
+   "link_to": "Inventory Supplier",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doctype": "Workspace Shortcut",
+   "label": "Settings",
+   "link_to": "Inventory Settings",
+   "type": "DocType"
+  }
+ ],
+ "title": "Inventory"
+}

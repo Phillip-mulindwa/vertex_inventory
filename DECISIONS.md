@@ -21,3 +21,13 @@ Choices made where the brief left room. One line each: decision — why.
 - Weekly Check holders answer only through submit_check (photo required unless check mode is IT scan); a lead can't verify their own check.
 - Tests freeze time with tests/utils.frozen() (patches the clock behind now_datetime, ticking) because freezegun is not installed and no packages may be added.
 - Inventory Alert Log has track_changes on, like every other inventory DocType (an existing test requires it).
+
+## Part 2 — screens
+- Page actions call `screens.py`, which builds the same movements/repair jobs a form would (normal permissions, engine checks) — no second path that changes records.
+- IT Desk "Repair" creates a Repair Job and sends it (Repair Job owns repair costs/returns); "Back from repair" stays on the Repair Job form.
+- Retire / Retire line from the IT Desk are saved as drafts and sent for approval; the clerk submits after approval.
+- Kits per person come from new settings Member kit / Lead kit (default Scraper kit / Team lead kit) — kit "applies_to" is free text, so no names are guessed in code.
+- Team members = vertex_outreach `members(team)` plus the pair (lead + IT partner), read-only; team label from vertex_outreach `display_team()`, falling back to the team name.
+- Active asset value = sum of total_cost_ugx (purchase + expenses) for assets not Lost/Retired.
+- Overview "lost this month" counts items on submitted Report lost / Report line lost movements since the 1st (Kampala time).
+- Pages load shared CSS/JS through app_include (small files, scoped under .vxi so Desk is untouched).

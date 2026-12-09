@@ -13,8 +13,8 @@ Resume from the first unchecked part. Each part ends with migrate + full app tes
 
 ## Part 8 — pre-deploy fixes from the browser test (2026-12-10)
 Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-deploy fixes".
-- [ ] 1 Dialogs: no .finally on frappe.call; disable/close/refresh/re-enable on every page
-- [ ] 2 BYOD never company stock; only eSIM moves on BYOD
+- [x] 1 Dialogs: no .finally on frappe.call; disable/close/refresh/re-enable on every page
+- [x] 2 BYOD never company stock; only eSIM moves on BYOD
 - [ ] 3 Report lost: alert + one IT checklist ToDo
 - [ ] 4 Return of a phone with SIMs: keep with phone or remove; server refuses a person's line left in a store phone
 - [ ] 5 Approvals / IT Desk details, "Approved, ready to submit", Last movements timestamps

@@ -220,7 +220,9 @@ def import_asset(row, received: dict):
 		"warranty_until": _date(row.get("warranty_until")), "notes": row.get("notes"),
 	}).insert()
 	_movement("Count in", [{"item_type": ASSET, "item": doc.name}], system=True, to_location=location)
-	if holder:
+	if holder and ownership != "Company":
+		pass  # a personal phone is the owner's (byod_owner_user), never issued as company stock
+	elif holder:
 		_movement("Issue", [{"item_type": ASSET, "item": doc.name}], to_holder_type="Person", to_user=holder,
 			to_location=row.get("location") or None)
 		received.setdefault(holder, []).append(doc.name)

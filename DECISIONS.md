@@ -76,3 +76,5 @@ Choices made where the brief left room. One line each: decision — why.
 - IT Desk lookup with no match returns {not_found, message}; the page shows it inline — no exception, no console traceback.
 
 ## Pre-deploy fixes (2026-12-10)
+- BYOD: every asset movement is refused on a personal phone except the system "Count in" that records it. Report lost is refused too (the brief allows only eSIM installs/removals); a lost personal phone is handled by reporting its company eSIM lines lost. A count-day BYOD row with a holder records that person as the owner (byod_owner_user) and is never issued.
+- BYOD phones keep the "In store" custody status the guard gives every new asset, but are left out of free stock, kits, kit gaps and every Overview count and value.

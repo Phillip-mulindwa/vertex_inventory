@@ -19,8 +19,8 @@ from frappe.utils import cint, cstr, get_datetime, getdate, now_datetime, today
 from vertex_inventory import approval
 from vertex_inventory.custody import FLAG, RECEIVE_FLAG, SYSTEM_FLAG
 from vertex_inventory.movement_rules import (
-	ASSET, BULK, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES, STATE_FIELDS, STORE, TO,
-	Rule,
+	ASSET, BULK, BYOD, BYOD_ASSET_MOVEMENTS, CLEAR, LINE, LINE_DEAD, LOST_SIM_RULE, OFFICE, REQUIRED, RULES,
+	STATE_FIELDS, STORE, TO, Rule,
 )
 from vertex_inventory.permissions import CLERK, MANAGER
 from vertex_outreach.vertex_outreach.doctype.team.team import team_of_user
@@ -233,9 +233,13 @@ def _slot_free(ctx):
 	row = ctx.row
 	if not (row.device and row.slot):
 		fail(_("{0}: choose the device and the slot.").format(label(row)))
-	device = frappe.db.get_value(ASSET, row.device, ["status", "sim_slots", "has_esim"], as_dict=True, for_update=True)
+	device = frappe.db.get_value(ASSET, row.device, ["status", "sim_slots", "has_esim", "ownership", "byod_owner_name"],
+		as_dict=True, for_update=True)
 	if not device:
 		fail(_("Device {0} does not exist.").format(row.device))
+	if device.ownership == BYOD and row.slot != "eSIM":
+		fail(_("{0}: {1} is {2}'s own phone (BYOD); only an eSIM can be installed on it.").format(
+			label(row), row.device, device.byod_owner_name or _("a person")))
 	if device.status in DEAD_DEVICE:
 		fail(_("{0}: {1} is {2}; a SIM cannot go into it.").format(label(row), row.device, device.status))
 	exists = {"Slot 1": cint(device.sim_slots) >= 1, "Slot 2": cint(device.sim_slots) >= 2, "eSIM": cint(device.has_esim)}
@@ -349,7 +353,18 @@ def submit(mov):
 			submit_record(mov, rule, row, mov.movement_type, holder_check)
 
 
+def check_byod(row, movement_type: str):
+	if row.item_type != ASSET or movement_type in BYOD_ASSET_MOVEMENTS:
+		return
+	owner = frappe.db.get_value(ASSET, row.item, ["ownership", "byod_owner_name"], as_dict=True)
+	if owner and owner.ownership == BYOD:
+		fail(_("{0} is {1}'s own phone (BYOD), not company stock, so {2} is not possible. "
+			"Only company eSIMs can be installed on it or removed from it.").format(
+			row.item, owner.byod_owner_name or _("a person"), _(movement_type)), title=_("Personal phone"))
+
+
 def submit_record(mov, rule: Rule, row, movement_type: str, holder_check: bool):
+	check_byod(row, movement_type)
 	before = snapshot(row.item_type, row.item)
 	if holder_check and before["holder"] != frappe.session.user:
 		fail(_("{0} is not held by you.").format(label(row)), frappe.PermissionError)

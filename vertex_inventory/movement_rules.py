@@ -27,6 +27,11 @@ CLEAR = "clear"
 
 LINE_DEAD = ("Lost", "Retired")
 
+# A personal (BYOD) phone is never company stock: it is only recorded (Count in) and has company
+# eSIMs installed on it or removed from it (line movements). Every asset movement is refused on it.
+BYOD = "Personal (BYOD)"
+BYOD_ASSET_MOVEMENTS = ("Count in",)
+
 
 @dataclass(frozen=True)
 class Rule:

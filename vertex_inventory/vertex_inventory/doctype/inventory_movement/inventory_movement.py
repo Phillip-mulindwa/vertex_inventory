@@ -14,7 +14,7 @@ from frappe.utils import cint, now_datetime
 from vertex_inventory import approval
 from vertex_inventory import movement_engine as engine
 from vertex_inventory.movement_rules import (
-	APPROVAL_TYPES, ASSET, BULK, NOTIFY_TYPES, RULES, SELF_SERVICE_TYPES, item_types,
+	APPROVAL_TYPES, ASSET, BULK, BYOD, NOTIFY_TYPES, RULES, SELF_SERVICE_TYPES, item_types,
 )
 from vertex_inventory.permissions import APPROVER, MANAGER
 from vertex_inventory.vertex_inventory.doctype.device_agreement.device_agreement import check_handover
@@ -164,7 +164,7 @@ def make_kit_issue(user: str, kit_template: str):
 				"message": _("{0} × {1}: bulk items are issued separately as stock.").format(line.category, qty)})
 			continue
 		in_store = frappe.get_all(ASSET, filters={"category": line.category, "status": "In store",
-			"name": ["not in", chosen or [""]]}, pluck="name", order_by="name")
+			"ownership": ["!=", BYOD], "name": ["not in", chosen or [""]]}, pluck="name", order_by="name")
 		free = [a for a in in_store if a not in on_drafts]
 		take = free[:qty]
 		chosen += take

@@ -14,7 +14,7 @@ from frappe.utils import cint, flt, get_first_day, now_datetime
 from vertex_inventory import approval, weekly
 from vertex_inventory.movement_engine import has_any_role, is_staff
 from vertex_inventory.movement_rules import (
-	ASSET, LINE, LINE_DEAD, NOTIFY_TYPES, REQUIRED, RULES, SELF_SERVICE_TYPES, TO,
+	ASSET, BYOD, LINE, LINE_DEAD, NOTIFY_TYPES, REQUIRED, RULES, SELF_SERVICE_TYPES, TO,
 )
 from vertex_inventory.permissions import APPROVER, MANAGER, lead_team
 
@@ -65,6 +65,8 @@ def team_label(team: str | None) -> str:
 def _rule_allows(rule, item_type: str, doc) -> bool:
 	if rule.system_only or rule.purchase_only:
 		return False
+	if item_type == ASSET and doc.get("ownership") == BYOD:
+		return False  # a personal phone moves nothing; eSIMs are installed from the line's card
 	status = doc.get("status")
 	if rule.from_status and status not in rule.from_status:
 		return False
@@ -129,7 +131,8 @@ def card(item_type: str, name: str, actions=DESK_ACTIONS) -> dict:
 	if item_type == ASSET:
 		out.update(title=" ".join(x for x in (doc.make, doc.model) if x) or doc.category, category=doc.category,
 			location=doc.location, condition=doc.condition, out_overnight=doc.out_overnight, out_overdue=doc.out_overdue,
-			serial_no=doc.serial_no, imei_1=doc.imei_1)
+			serial_no=doc.serial_no, imei_1=doc.imei_1, ownership=doc.ownership, byod=doc.ownership == BYOD,
+			byod_owner=doc.byod_owner_name)
 		out["sims"] = frappe.get_all(LINE, filters={"in_device": name, "location_kind": "In phone"},
 			fields=["name", "in_slot", "status", "network"], order_by="in_slot")
 		out["accounts"] = frappe.get_all("Line Account", filters={"running_on": name},
@@ -265,7 +268,7 @@ def waiting_approvals(user: str | None = None) -> list[dict]:
 def desk_panels():
 	_staff()
 	free = frappe.db.sql("""select category, count(*) as qty from `tabInventory Asset`
-		where status = 'In store' group by category order by category""", as_dict=True)
+		where status = 'In store' and ownership != %s group by category order by category""", BYOD, as_dict=True)
 	bulk = frappe.db.sql("""select b.name as category, coalesce(sum(s.qty), 0) as qty, b.unit, b.reorder_level
 		from `tabBulk Item` b left join `tabBulk Item Stock` s on s.parent = b.name
 		group by b.name order by b.name""", as_dict=True)
@@ -405,8 +408,8 @@ def kit_rows(team: str) -> list[dict]:
 		kit = s.get("lead_kit") if person in leads else s.get("member_kit")
 		want = _kit_lines(kit)
 		held = dict(frappe.db.sql("""select category, count(*) from `tabInventory Asset`
-			where holder = %s and holder_type = 'Person' and status not in %s group by category""",
-			(person, ASSET_DEAD)))
+			where holder = %s and holder_type = 'Person' and status not in %s and ownership != %s group by category""",
+			(person, ASSET_DEAD, BYOD)))
 		lines = frappe.db.count(LINE, {"holder": person, "holder_type": "Person", "status": ["not in", LINE_DEAD]})
 		gaps = {c: q - cint(held.get(c)) for c, q in want.items() if cint(held.get(c)) < q}
 		rows.append({"user": person, "name": names.get(person, person), "kit": kit, "want": want,
@@ -423,14 +426,15 @@ def overview():
 	_need(user == "Administrator" or has_any_role(user, MANAGER, APPROVER),
 		_("Only an Inventory Manager or Approver sees the overview."))
 	month = get_first_day(now_datetime().date())
-	assets = dict(frappe.db.sql("select status, count(*) from `tabInventory Asset` group by status"))
+	assets = dict(frappe.db.sql("select status, count(*) from `tabInventory Asset` where ownership != %s group by status",
+		BYOD))
 	lines = dict(frappe.db.sql("select status, count(*) from `tabPhone Line` group by status"))
 	by_category = frappe.db.sql("""select category, count(*) as total,
 		sum(status = 'In store') as in_store, sum(status = 'Issued') as issued
-		from `tabInventory Asset` where status not in %s group by category order by category""", (ASSET_DEAD,),
-		as_dict=True)
-	value = flt(frappe.db.sql("select sum(total_cost_ugx) from `tabInventory Asset` where status not in %s",
-		(ASSET_DEAD,))[0][0])
+		from `tabInventory Asset` where status not in %s and ownership != %s group by category order by category""",
+		(ASSET_DEAD, BYOD), as_dict=True)
+	value = flt(frappe.db.sql("select sum(total_cost_ugx) from `tabInventory Asset` where status not in %s "
+		"and ownership != %s", (ASSET_DEAD, BYOD))[0][0])
 
 	def moved(types):
 		return cint(frappe.db.sql("""select count(*) from `tabInventory Movement Item` i
@@ -445,7 +449,7 @@ def overview():
 	for team in frappe.get_all("Team", filters={"active": 1}, pluck="name", order_by="name"):
 		checks = frappe.get_all("Weekly Check", filters={"team": team, "week_start": week}, pluck="status")
 		teams.append({"team": team, "label": team_label(team),
-			"assets": frappe.db.count(ASSET, {"team": team, "status": ["not in", ASSET_DEAD]}),
+			"assets": frappe.db.count(ASSET, {"team": team, "status": ["not in", ASSET_DEAD], "ownership": ["!=", BYOD]}),
 			"lines": frappe.db.count(LINE, {"team": team, "status": ["not in", LINE_DEAD]}),
 			"blocked": frappe.db.count(LINE, {"team": team, "status": ["in", ("Blocked", "At risk")]}),
 			"checks_done": sum(s in ("Confirmed", "Has issues", "Submitted late") for s in checks),

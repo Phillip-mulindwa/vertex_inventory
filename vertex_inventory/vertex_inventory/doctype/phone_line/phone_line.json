@@ -1,0 +1,274 @@
+{
+ "actions": [],
+ "creation": "2026-12-09 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "number",
+  "network",
+  "iccid",
+  "registered_under",
+  "column_break_1",
+  "plan",
+  "monthly_airtime_budget",
+  "purpose",
+  "custody_section",
+  "status",
+  "holder_type",
+  "holder",
+  "team",
+  "column_break_custody",
+  "location_kind",
+  "in_device",
+  "in_slot",
+  "health_section",
+  "last_top_up",
+  "last_checked_working",
+  "column_break_health",
+  "blocked_on",
+  "blocked_reason",
+  "notes_section",
+  "notes"
+ ],
+ "fields": [
+  {
+   "description": "Saved as +256XXXXXXXXX; 0772\u2026 is converted.",
+   "fieldname": "number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Number",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "network",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Network",
+   "options": "MTN\nAirtel\nLycamobile\nUK\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "iccid",
+   "fieldtype": "Data",
+   "label": "ICCID",
+   "unique": 1
+  },
+  {
+   "description": "The company's or person's name only, never an ID number.",
+   "fieldname": "registered_under",
+   "fieldtype": "Data",
+   "label": "Registered under"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Prepaid",
+   "fieldname": "plan",
+   "fieldtype": "Select",
+   "label": "Plan",
+   "options": "Prepaid\nPostpaid"
+  },
+  {
+   "fieldname": "monthly_airtime_budget",
+   "fieldtype": "Currency",
+   "label": "Monthly airtime budget",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "purpose",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Purpose",
+   "options": "Scraping\nEmail outreach\nSocial media\nOperations"
+  },
+  {
+   "description": "Changed only through an inventory movement.",
+   "fieldname": "custody_section",
+   "fieldtype": "Section Break",
+   "label": "Status and custody"
+  },
+  {
+   "default": "Off",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Active\nOff\nAt risk\nDisconnected\nBlocked\nLost\nRetired",
+   "read_only": 1
+  },
+  {
+   "default": "Store",
+   "fieldname": "holder_type",
+   "fieldtype": "Select",
+   "label": "Holder type",
+   "no_copy": 1,
+   "options": "Person\nTeam\nStore",
+   "read_only": 1
+  },
+  {
+   "fieldname": "holder",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Holder",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "team",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Team",
+   "no_copy": 1,
+   "options": "Team",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_custody",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Loose",
+   "fieldname": "location_kind",
+   "fieldtype": "Select",
+   "label": "Location kind",
+   "no_copy": 1,
+   "options": "In phone\nLoose",
+   "read_only": 1
+  },
+  {
+   "fieldname": "in_device",
+   "fieldtype": "Link",
+   "label": "In device",
+   "no_copy": 1,
+   "options": "Inventory Asset",
+   "read_only": 1
+  },
+  {
+   "fieldname": "in_slot",
+   "fieldtype": "Select",
+   "label": "In slot",
+   "no_copy": 1,
+   "options": "\nSlot 1\nSlot 2\neSIM",
+   "read_only": 1
+  },
+  {
+   "fieldname": "health_section",
+   "fieldtype": "Section Break",
+   "label": "Health"
+  },
+  {
+   "fieldname": "last_top_up",
+   "fieldtype": "Date",
+   "label": "Last top up",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_checked_working",
+   "fieldtype": "Date",
+   "label": "Last checked working",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_health",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "blocked_on",
+   "fieldtype": "Date",
+   "label": "Blocked on",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "blocked_reason",
+   "fieldtype": "Small Text",
+   "label": "Blocked reason",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes_section",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-09 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Vertex Inventory",
+ "name": "Phone Line",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Inventory Manager",
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Approver"
+  },
+  {
+   "permlevel": 1,
+   "read": 1,
+   "role": "Inventory Approver"
+  },
+  {
+   "create": 1,
+   "permlevel": 0,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Inventory Clerk",
+   "write": 1
+  },
+  {
+   "permlevel": 0,
+   "read": 1,
+   "role": "Inventory Team Lead"
+  },
+  {
+   "permlevel": 0,
+   "read": 1,
+   "role": "All"
+  }
+ ],
+ "search_fields": "network,holder,purpose",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -150,3 +150,38 @@ class TestLinesAccountsBulk(CountDayCase):
 		self.assertFalse(frappe.db.exists("Bulk Item", "_Test Inv Count Charger"))
 		as_user(MANAGER_USER, count_day.import_file, "bulk", upload(csv.rsplit("\n", 2)[0] + "\n"))
 		self.assertEqual((stock(existing, self.loc), stock("_Test Inv Count Charger", self.loc)), (5, 7))
+
+
+class TestLineStatuses(CountDayCase):
+	HEAD = "number,network,status,blocked_on,blocked_reason\n"
+
+	def test_blocked_and_disconnected_lines_through_movements(self):
+		csv = self.HEAD + ("0772600201,MTN,Blocked,2026-11-20,Banned by WhatsApp\n0772600202,Airtel,Disconnected,,\n"
+			"0772600203,MTN,Off,,\n")
+		r = as_user(MANAGER_USER, count_day.import_file, "lines", upload(csv))
+		self.assertTrue(r["kept"], r)
+		blocked = state(LINE, "+256772600201")
+		self.assertEqual((blocked["status"], str(blocked["blocked_on"]), blocked["blocked_reason"]),
+			("Blocked", "2026-11-20", "Banned by WhatsApp"))
+		self.assertEqual(state(LINE, "+256772600202")["status"], "Disconnected")
+		history = frappe.db.sql("""select m.movement_type, date(m.posting_datetime) from `tabInventory Movement` m
+			join `tabInventory Movement Item` i on i.parent = m.name where i.item = %s and m.docstatus = 1""",
+			"+256772600201")
+		self.assertEqual([(t, str(d)) for t, d in history], [("Mark blocked", "2026-11-20")])
+
+	def test_line_status_errors(self):
+		csv = self.HEAD + ("0772600204,MTN,Blocked,,No reason date\n0772600205,MTN,Blocked,2026-11-20,\n"
+			"0772600206,MTN,Off,2026-11-20,Why\n0772600207,MTN,Blocked,2099-01-01,Future\n"
+			"0772600208,MTN,Lost,,\n0772600209,MTN,Blocked,20/11/2026x,Bad date\n")
+		r = as_user(MANAGER_USER, count_day.dry_run, "lines", upload(csv))
+		self.assertEqual([e["line"] for e in r["errors"]], [2, 3, 4, 5, 6, 7])
+
+	def test_accounts_accept_banned_and_restricted(self):
+		as_user(MANAGER_USER, count_day.import_file, "lines", upload("number,network\n0772600210,MTN\n"))
+		csv = ("line,app,activated_using_person,status\n0772600210,WhatsApp,Jane,Banned\n"
+			"0772600210,Telegram,Jane,Restricted\n0772600210,Gmail,Jane,Sleeping\n")
+		r = as_user(MANAGER_USER, count_day.dry_run, "accounts", upload(csv))
+		self.assertEqual([e["line"] for e in r["errors"]], [4])
+		as_user(MANAGER_USER, count_day.import_file, "accounts", upload(csv.rsplit("\n", 2)[0] + "\n"))
+		self.assertEqual(sorted(frappe.get_all("Line Account", filters={"line": "+256772600210"}, pluck="status")),
+			["Banned", "Restricted"])

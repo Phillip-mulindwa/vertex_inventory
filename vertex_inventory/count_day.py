@@ -11,7 +11,7 @@ no row failed: one transaction per file, never partial. Manager only."""
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt, getdate
+from frappe.utils import cint, flt, getdate, now_datetime
 from frappe.utils.csvutils import read_csv_content
 
 from vertex_inventory import alerts
@@ -21,6 +21,7 @@ from vertex_inventory.permissions import MANAGER
 from vertex_inventory.validators import normalise_number
 
 MAX_ROWS = 3000
+LINE_IMPORT_STATUSES = ("Active", "Off", "Blocked", "Disconnected")
 KINDS = {
 	"assets": {
 		"label": "1. Assets",
@@ -34,12 +35,13 @@ KINDS = {
 	},
 	"lines": {
 		"label": "2. Phone lines",
-		"columns": ["number", "network", "iccid", "registered_under", "plan", "purpose", "status", "holder", "device",
-			"slot", "notes"],
+		"columns": ["number", "network", "iccid", "registered_under", "plan", "purpose", "status", "blocked_on",
+			"blocked_reason", "holder", "device", "slot", "notes"],
 		"required": ["number", "network"],
-		"example": ["0772123456", "MTN", "", "Vertex", "Prepaid", "Scraping", "Active", "someone@example.com",
-			"VTX-PH-0001", "Slot 1", ""],
-		"help": "Status is Active or Off. Device is the asset tag of the phone the SIM is in (with its slot: "
+		"example": ["0772123456", "MTN", "", "Vertex", "Prepaid", "Scraping", "Active", "", "",
+			"someone@example.com", "VTX-PH-0001", "Slot 1", ""],
+		"help": "Status is Active, Off, Blocked or Disconnected; a Blocked line needs blocked_on (YYYY-MM-DD) "
+			"and blocked_reason. Device is the asset tag of the phone the SIM is in (with its slot: "
 			"Slot 1, Slot 2 or eSIM); leave both empty for a loose SIM.",
 	},
 	"accounts": {
@@ -183,7 +185,7 @@ def _movement(movement_type: str, items: list[dict], system: bool = False, **hea
 	frappe.flags[SYSTEM_FLAG] = system
 	try:
 		doc = frappe.get_doc({"doctype": "Inventory Movement", "movement_type": movement_type,
-			"reason": _("Count day import"), **header, "items": items})
+			"reason": _("Count day import"), **header, "items": items})  # header may override reason / posting
 		doc.insert()
 		doc.submit()
 	finally:
@@ -229,8 +231,15 @@ def import_line(row, received: dict):
 	_need(row, "number", "network")
 	holder = _user(row.get("holder"))
 	status = row.get("status") or "Off"
-	if status not in ("Active", "Off"):
-		raise RowError(_("Status is Active or Off."))
+	if status not in LINE_IMPORT_STATUSES:
+		raise RowError(_("Status is Active, Off, Blocked or Disconnected."))
+	blocked_on = _date(row.get("blocked_on"))
+	if status == "Blocked":
+		_need(row, "blocked_on", "blocked_reason")
+		if blocked_on > getdate(now_datetime()):
+			raise RowError(_("blocked_on cannot be in the future."))
+	elif row.get("blocked_on") or row.get("blocked_reason"):
+		raise RowError(_("blocked_on and blocked_reason are only for Blocked lines."))
 	device = _asset_ref(row.get("device"))
 	if device and not row.get("slot"):
 		raise RowError(_("Give the slot the SIM is in."))
@@ -246,6 +255,12 @@ def import_line(row, received: dict):
 		_movement("Insert SIM", [{"item_type": LINE, "item": doc.name, "device": device, "slot": row["slot"]}])
 	if status == "Active":
 		_movement("Mark active", [{"item_type": LINE, "item": doc.name}])
+	elif status == "Disconnected":
+		_movement("Mark disconnected", [{"item_type": LINE, "item": doc.name}])
+	elif status == "Blocked":
+		# posted on the day it was blocked, so blocked_on and the history both show that day
+		_movement("Mark blocked", [{"item_type": LINE, "item": doc.name}], reason=row["blocked_reason"],
+			posting_datetime=f"{blocked_on} 12:00:00")
 	return doc.name
 
 

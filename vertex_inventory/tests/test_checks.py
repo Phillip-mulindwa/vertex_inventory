@@ -455,3 +455,30 @@ class TestAlerts(CheckCase):
 	def test_claim_is_once(self):
 		self.assertTrue(alerts.claim("test:once", "Test"))
 		self.assertFalse(alerts.claim("test:once", "Test"))
+
+
+class TestHardening(CheckCase):
+	def test_stock_count_rows_cannot_be_faked_by_hand(self):
+		asset = self.held(H1, TEAM_A)[0]
+		stranger = make_asset().name
+		doc = frappe.get_doc("Stock Count", as_user(CLERK_USER, counts.create_count, "Monthly team", TEAM_A))
+		row = doc.rows[0]
+		row.expected_holder, row.scanned_by = OUTSIDER, OUTSIDER
+		doc.append("rows", {"item_type": ASSET, "item": stranger, "expected": 1, "found": 1})
+		doc.save()
+		doc.reload()
+		self.assertEqual((doc.rows[0].expected_holder, doc.rows[0].scanned_by), (H1, None))
+		self.assertEqual((doc.rows[1].expected, doc.rows[1].result), (0, "Unexpected"))
+		self.assertEqual(doc.rows[0].item, asset)
+		hand = frappe.get_doc({"doctype": "Stock Count", "count_type": "Line check",
+			"rows": [{"item_type": ASSET, "item": stranger, "expected": 1}]}).insert()
+		self.assertEqual(hand.rows[0].expected, 0)
+
+	def test_count_day_needs_file_read_permission(self):
+		from vertex_inventory import count_day
+		from vertex_inventory.tests.utils import MANAGER_USER
+
+		make_user(MANAGER_USER, "Inventory Manager")
+		url = frappe.get_doc({"doctype": "File", "file_name": "other.csv", "is_private": 1,
+			"content": "category\n"}).insert().file_url  # Administrator's private file
+		self.assertRefused(as_user, MANAGER_USER, count_day.dry_run, "assets", url)

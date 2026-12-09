@@ -13,8 +13,8 @@ from frappe import _
 from frappe.utils import cint, cstr, flt, get_datetime, getdate
 
 FLAG = "inventory_movement"
-RECEIVE_FLAG = "inventory_purchase_receive"
-SYSTEM_FLAG = "inventory_system_movement"  # the scheduler / an expense is making a system-only movement  # an Equipment Purchase is creating, receiving or undoing items
+RECEIVE_FLAG = "inventory_purchase_receive"  # an Equipment Purchase is creating, receiving or undoing items
+SYSTEM_FLAG = "inventory_system_movement"  # the system (scheduler, airtime, count day) makes a system-only movement
 MESSAGE = "This can only be changed through an inventory movement."
 
 

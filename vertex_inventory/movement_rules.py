@@ -102,6 +102,8 @@ RULES: dict[str, Rule] = {
 		description="No top-up or working check within the inactivity window."),
 	"Clear at risk": Rule(LINE, from_status=("At risk",), system_only=True, effects=("status_before_at_risk",),
 		description="Topped up: back to the status it had before Mark at risk."),
+	"Count in": Rule(ASSET, from_status=("In store",), custody=STORE, location=REQUIRED, system_only=True,
+		checks=("never_moved",), description="Opening stock recorded on count day."),
 	# purchases --------------------------------------------------------------------------------
 	"Receive": Rule((ASSET, LINE, BULK), location=REQUIRED, stock_to=True, purchase_only=True,
 		checks=("never_moved",), description="New items from a purchase into the store (created by the purchase)."),

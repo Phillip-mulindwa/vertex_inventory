@@ -21,6 +21,9 @@ from vertex_inventory.permissions import APPROVER, MANAGER
 ROW_KEY = ("item_type", "item", "qty", "condition", "device", "slot", "from_location", "to_location")
 
 
+QUIET_FLAG = "inventory_quiet"  # count-day import: one summary per holder instead of one per movement
+
+
 class InventoryMovement(Document):
 	def onload(self):
 		user = frappe.session.user
@@ -89,7 +92,8 @@ class InventoryMovement(Document):
 	def on_submit(self):
 		check_self_service(self)
 		engine.submit(self)
-		if self.movement_type in NOTIFY_TYPES and self.to_holder_type == "Person" and self.to_user:
+		if self.movement_type in NOTIFY_TYPES and self.to_holder_type == "Person" and self.to_user \
+				and not frappe.flags.get(QUIET_FLAG):
 			approval.notify(self.to_user, _("{0} items were issued to you on {1}. Please acknowledge.").format(
 				len(self.items), self.name), self)
 

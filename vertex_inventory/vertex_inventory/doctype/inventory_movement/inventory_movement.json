@@ -43,7 +43,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Movement type",
-   "options": "Issue\nReturn\nTransfer\nTake out\nCheck in\nReport lost\nFound\nFault found\nPass check\nSend to repair\nBack from repair\nRetire\nIssue line\nReturn line\nTransfer line\nInsert SIM\nRemove SIM\nMark active\nMark off\nMark blocked\nReport line lost\nRetire line\nAdd stock\nIssue stock\nReturn stock\nMove stock\nWrite off stock\nMark at risk\nClear at risk\nReceive",
+   "options": "Issue\nReturn\nTransfer\nTake out\nCheck in\nReport lost\nFound\nFault found\nPass check\nSend to repair\nBack from repair\nRetire\nIssue line\nReturn line\nTransfer line\nInsert SIM\nRemove SIM\nMark active\nMark off\nMark blocked\nReport line lost\nRetire line\nAdd stock\nIssue stock\nReturn stock\nMove stock\nWrite off stock\nMark at risk\nClear at risk\nCount in\nReceive",
    "reqd": 1
   },
   {
@@ -240,7 +240,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-09 17:00:00.000000",
+ "modified": "2026-12-09 19:30:00.000000",
  "modified_by": "Administrator",
  "module": "Vertex Inventory",
  "name": "Inventory Movement",

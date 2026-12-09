@@ -65,11 +65,15 @@ class TestAssetTransitions(MovementCase):
 						holder=HOLDER if status == "Issued" else None,
 						out_overnight=1 if movement_type == "Check in" else 0)
 					header, row = self.full_header(movement_type, asset)
-					doc = move(movement_type, [row], submit=False, **header)
-					if rule.approval:
-						approve_as(doc.name)
-						doc.reload()
-					doc.submit()
+					frappe.flags.inventory_system_movement = rule.system_only  # e.g. Count in
+					try:
+						doc = move(movement_type, [row], submit=False, **header)
+						if rule.approval:
+							approve_as(doc.name)
+							doc.reload()
+						doc.submit()
+					finally:
+						frappe.flags.inventory_system_movement = False
 					after = state(ASSET, asset)
 					if rule.to_status and movement_type != "Return":
 						self.assertEqual(after["status"], rule.to_status)
@@ -83,11 +87,15 @@ class TestAssetTransitions(MovementCase):
 					asset = make_asset().name
 					force(ASSET, asset, status=status)
 					header, row = self.full_header(movement_type, asset)
-					doc = move(movement_type, [row], submit=False, **header)
-					if rule.approval:
-						approve_as(doc.name)
-						doc.reload()
-					self.assertRefused(doc.submit, contains=f"is {status}. {movement_type} needs it to be")
+					frappe.flags.inventory_system_movement = rule.system_only
+					try:
+						doc = move(movement_type, [row], submit=False, **header)
+						if rule.approval:
+							approve_as(doc.name)
+							doc.reload()
+						self.assertRefused(doc.submit, contains=f"is {status}. {movement_type} needs it to be")
+					finally:
+						frappe.flags.inventory_system_movement = False
 					self.assertEqual(state(ASSET, asset)["status"], status)
 
 	def test_issue_to_person_sets_team_and_office(self):

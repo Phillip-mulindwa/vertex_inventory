@@ -299,7 +299,9 @@ def _unblock(ctx):
 
 
 def _block(ctx):
-	ctx.changes.update(blocked_on=today(), blocked_reason=ctx.mov.reason)
+	# the day it was blocked = the movement's posting date (today unless back-dated, e.g. on count day)
+	ctx.changes.update(blocked_on=getdate(ctx.mov.posting_datetime) if ctx.mov.posting_datetime else today(),
+		blocked_reason=ctx.mov.reason)
 
 
 def _lose_sims(ctx):

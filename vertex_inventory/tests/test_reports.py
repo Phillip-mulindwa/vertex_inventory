@@ -72,6 +72,13 @@ class TestReports(CheckCase):
 		self.assertEqual((row["phone"], row["accounts"], row["activated_using"]),
 			(f"{phone} Slot 2", "WhatsApp (Running)", "Jane"))
 
+	def test_line_register_activated_using_filter(self):
+		for number, person in (("0772700103", "Jane Doe"), ("0772700104", "Sam Okello")):
+			frappe.get_doc({"doctype": "Line Account", "line": make_line(number).name, "app": "WhatsApp",
+				"status": "Running", "activated_using_person": person}).insert()
+		got = [r["name"] for r in rows("Line Register", activated_using="jane") if r["name"].endswith(("103", "104"))]
+		self.assertEqual(got, ["+256772700103"])
+
 	def test_kit_gaps(self):
 		kit = frappe.get_doc({"doctype": "Kit Template", "kit_name": "_Test Inv Report Kit",
 			"lines": [{"category": phones(), "qty": 3}]}).insert()

@@ -19,6 +19,8 @@ def execute(filters=None):
 	lines = frappe.get_all(LINE, filters=where, fields=["name", "network", "status", "holder", "team", "purpose",
 		"location_kind", "in_device", "in_slot", "last_top_up", "last_checked_working", "blocked_on", "blocked_reason"],
 		order_by="name")
+	if person := (f.activated_using or "").strip().lower():  # lines with an account activated using this person
+		lines = [l for l in lines if any(person in (a.activated_using_person or "").lower() for a in accounts.get(l.name, []))]
 	full = names(l.holder for l in lines)
 	rows = []
 	for l in lines:

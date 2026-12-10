@@ -102,6 +102,9 @@ class InventoryMovement(Document):
 		from vertex_inventory import lost
 
 		lost.on_lost(self)
+		from vertex_inventory.api import clear_cache
+
+		clear_cache()
 		if self.movement_type in NOTIFY_TYPES and self.to_holder_type == "Person" and self.to_user \
 				and not frappe.flags.get(QUIET_FLAG):
 			from vertex_inventory.validators import items_text
@@ -111,6 +114,9 @@ class InventoryMovement(Document):
 
 	def on_cancel(self):
 		engine.cancel(self)
+		from vertex_inventory.api import clear_cache
+
+		clear_cache()
 
 
 def check_self_service(doc):

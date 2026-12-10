@@ -6,6 +6,25 @@ Plain steps for everyday work. Almost everything starts on the **IT Desk**
 **The one rule:** status, holder and location change only through a movement. You can't edit
 them on the asset or line form. That's on purpose: every change is recorded and can be undone.
 
+## Devices (start here)
+
+Open **Devices** (it opens first for inventory roles).
+- Type a number in any form (`+44 7404 991304`, `07404991304`, the last 6 digits), a name or a phone.
+  A number answers in one sentence: who uses it, on which phone, where its eSIM lives, its status.
+- Click a person to see their phones (each with its numbers), laptops and other items.
+- Tap a status chip to mark a number Active or Blocked (pick the reason). After blocking, you can
+  **Replace with a spare** straight away.
+- Use **···** on a number to move it to another phone, change its eSIM phone, mark it lost or see
+  its history. Use **···** on a phone to transfer it, take it out or check it in, send it for repair
+  or report it lost.
+- **+ Add number** records a number, gives it to the phone's person, installs the eSIM and records
+  the app, all in one step.
+- **eSIM homes** shows which phone each eSIM lives on. Personal phones are flagged: move their eSIMs
+  before the person leaves.
+- **Records** lists what is missing or unclear, each with a one-tap fix.
+- **Start leaving checklist** (in a person's panel) lists what must be returned, moved or signed out.
+  Complete works once everything is done.
+
 ## Find an item
 
 Click into the big box and do one of these:

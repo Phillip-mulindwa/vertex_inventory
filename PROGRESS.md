@@ -28,3 +28,15 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Pre-depl
 - [x] 13 Mercy's Overview: Missing right now, People table
 - [x] 14 Kampala schedule times, required_apps on outreach main, DEPLOY/RUNBOOK
 - [x] Full suite (226 OK), migrate, build, report
+
+## Part 9 — Redesign: Devices + Vertex look (2026-12-10)
+Resume from the first unchecked item. Choices go in DECISIONS.md under "Redesign".
+- [x] 0 Carry-overs: hashed bundles; Link defaults / ensure_inventory_setup (done in ca554bb)
+- [x] 1 Vertex look in this app's own bundle (.vi), rail with Devices / Overview / Team Kit / My Items / Back to Operations
+- [x] 2 Devices page: live search, people grid + filters + colour legend, person panel, eSIM homes
+- [x] 3 Quick actions: status popover, move, change eSIM phone, mark lost, history, add number, phone menu
+- [x] 4 Overview: tiles, missing by person, gadgets by team, blocks per team, people, records, reports
+- [x] 5 Extras: data-quality meter, replace blocked, leaving checklist, handover slip
+- [x] 6 api.dashboard_summary (60 s cache, cleared by movements)
+- [x] Tests (tests/test_devices.py)
+- [ ] Full suite, build, migrate, report

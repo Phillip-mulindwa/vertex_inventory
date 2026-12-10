@@ -39,4 +39,4 @@ Resume from the first unchecked item. Choices go in DECISIONS.md under "Redesign
 - [x] 5 Extras: data-quality meter, replace blocked, leaving checklist, handover slip
 - [x] 6 api.dashboard_summary (60 s cache, cleared by movements)
 - [x] Tests (tests/test_devices.py)
-- [ ] Full suite, build, migrate, report
+- [x] Full suite (250 OK), build, migrate, report

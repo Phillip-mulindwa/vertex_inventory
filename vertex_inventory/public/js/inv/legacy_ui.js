@@ -81,6 +81,7 @@ frappe.provide("vertex_inventory.ui");
 	};
 
 	// one dialog per movement: the server says what to ask
+	const values_to_person = (r) => !!r.movement;
 	ui.action_dialog = (card, action, done) =>
 		ui.dialog({
 			title: `${action.label || __(action.type)} · ${card.label || card.name}`,
@@ -94,6 +95,8 @@ frappe.provide("vertex_inventory.ui");
 			send: (values) => ui.call("act", { movement_type: action.type, item_type: card.item_type, item: card.name, values }),
 			done: (r) => {
 				ui.toast(r.docstatus ? __("{0} done ({1}).", [__(action.type), r.movement]) : __("{0} sent for approval.", [r.movement]));
+				// a handover to a person: offer the printable slip
+				if (r.docstatus && ["Issue", "Transfer"].includes(action.type) && values_to_person(r)) vertex_inventory.vi.offer_slip(r.movement);
 				done && done(r);
 			},
 		});

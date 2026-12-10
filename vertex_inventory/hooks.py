@@ -25,8 +25,8 @@ required_apps = ["vertex_outreach"]
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/vertex_inventory/css/inventory.css"
-app_include_js = "/assets/vertex_inventory/js/inventory_ui.js"
+app_include_css = "inventory.bundle.css"
+app_include_js = "inventory.bundle.js"
 
 # include js, css files in header of web template
 # web_include_css = "/assets/vertex_inventory/css/vertex_inventory.css"
@@ -60,9 +60,14 @@ app_include_js = "/assets/vertex_inventory/js/inventory_ui.js"
 # home_page = "login"
 
 # website user home page (by Role)
-# role_home_page = {
-# 	"Role": "home_page"
-# }
+# Every inventory role lands on Devices (Operations' own login landing, set by vertex_outreach for its
+# roles at login, still wins for those people).
+role_home_page = {
+	"Inventory Manager": "devices",
+	"Inventory Clerk": "devices",
+	"Inventory Approver": "devices",
+	"Inventory Team Lead": "devices",
+}
 
 # Generators
 # ----------

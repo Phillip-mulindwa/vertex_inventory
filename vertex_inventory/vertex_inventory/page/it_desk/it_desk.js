@@ -189,4 +189,7 @@ frappe.pages["it-desk"].on_page_load = function (wrapper) {
 	}
 	load_panels();
 	$input.trigger("focus");
+	// opened from Devices ("Return on the IT Desk"): show that item straight away
+	const item = frappe.utils.get_url_arg("item");
+	if (item) $input.val(item).closest("form").trigger("submit");
 };
